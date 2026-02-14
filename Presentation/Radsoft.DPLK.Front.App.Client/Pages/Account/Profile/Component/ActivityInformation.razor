@@ -1,0 +1,26 @@
+﻿<section class="position-relative">
+    <MudOverlay @bind-Visible="_IsLoading" LightBackground="true" Absolute="true">
+        <MudProgressCircular Color="Color.Primary" Size="Size.Medium" Indeterminate="true" />
+    </MudOverlay>
+
+    <div class="mb-2">
+        <MudText Class="fw-semibold fs-5">Activity Information</MudText>
+        <MudText Class="text-muted">Date for your Activity information</MudText>
+    </div>
+
+    <div class="d-flex align-items-center gap-3 mb-2">
+        <MudIcon Icon="ri-calendar-event-line" Size="Size.Large" Class="text-muted" />
+        <div class="">
+            <MudText>Date Joined</MudText>
+            <MudText Class="text-muted">@(_Data?.DateJoined?.ToString("dd MMM yy, hh:mm tt") ?? "-")</MudText>
+        </div>
+    </div>
+
+    <div class="d-flex align-items-center gap-3 mb-2">
+        <MudIcon Icon="ri-calendar-event-line" Size="Size.Large" Class="text-muted" />
+        <div class="">
+            <MudText>Last Login</MudText>
+            <MudText Class="text-muted">@(_Data?.LastLogin?.ToString("dd MMM yy, hh:mm tt") ?? "-")</MudText>
+        </div>
+    </div>
+</section>

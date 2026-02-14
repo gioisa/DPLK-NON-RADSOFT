@@ -1,0 +1,75 @@
+﻿<section>
+    @foreach (var a in _Items)
+    {
+        <div class="row">
+            <div class="col-lg-6 col-sm-12 mb-3">
+                @if (a.IsMandatory)
+                {
+                    <SignMandatory Class="fw-semibold" Text="@($"{a.No}. {a.Title}")" />
+                }
+                else
+                {
+                    <MudText Class="fw-semibold">@($"{a.No}. {a.Title}")</MudText>
+                }
+
+                <MudText Class="text-muted" Style="margin-left: 18px !important;">@a.Description</MudText>
+            </div>
+
+            <div class="col-lg-6 col-sm-12 mb-3">
+                <MudFileUpload T="IReadOnlyList<IBrowserFile>" OnFilesChanged="@(evt => UploadFileChanged(evt, a))" Accept="@a.GetAcceptType()" Class="mt-3 mb-2" AppendMultipleFiles>
+                    <ActivatorContent>
+                        <MudButton Variant="Variant.Filled" Color="Color.Surface" StartIcon="@IconsExtension.Upload2Line" DropShadow="false" Class="text-white" Style="background-color: #6C757D !important;">
+                            Upload
+                        </MudButton>
+                    </ActivatorContent>
+                </MudFileUpload>
+
+                @if (a.Items.Count > 0)
+                {
+                    <MudPaper Elevation="0" Outlined="true">
+                        <MudList T="string">
+                            @foreach (var b in a.Items)
+                            {
+                                <MudListItem Icon="@IconsExtension.File">
+                                    <ChildContent>
+                                        <div class="position-relative">
+                                            <MudOverlay @bind-Visible="b.IsLoading" LightBackground="true" Absolute="true">
+                                                <MudProgressCircular Color="Color.Primary" Size="Size.Small" Indeterminate="true" />
+                                            </MudOverlay>
+
+                                            <div class="d-flex align-center gap-2">
+                                                <MudText>@b.Filename</MudText>
+                                                <div class="">
+                                                    <MudTooltip Text="Preview">
+                                                        <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Size="Size.Small" Color="Color.Primary" OnClick="@(x => PreviewFile(b))" />
+                                                    </MudTooltip>
+
+                                                    @if (b.IsUploaded)
+                                                    {
+                                                        <MudTooltip Text="Delete Data">
+                                                            <MudIconButton Icon="@Icons.Material.Filled.Clear" Size="Size.Small" Color="Color.Error" OnClick="@(x => DeleteFile(a, b))" />
+                                                        </MudTooltip>
+                                                    }
+                                                    else
+                                                    {
+                                                        <MudTooltip Text="Upload Ulang">
+                                                            <MudIconButton Icon="@Icons.Material.Filled.Refresh" Size="Size.Small" Color="Color.Info" OnClick="@(x => UploadFileItem(b))" />
+                                                        </MudTooltip>
+
+                                                        <MudTooltip Text="Cancel Attach">
+                                                            <MudIconButton Icon="@Icons.Material.Filled.Clear" Size="Size.Small" Color="Color.Error" OnClick="@(x => DeleteFile(a, b))" />
+                                                        </MudTooltip>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </ChildContent>
+                                </MudListItem>
+                            }
+                        </MudList>
+                    </MudPaper>
+                }
+            </div>
+        </div>
+    }
+</section>

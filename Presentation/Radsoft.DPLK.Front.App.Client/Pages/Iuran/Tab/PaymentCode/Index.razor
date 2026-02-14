@@ -1,0 +1,147 @@
+﻿<MudPaper Elevation="0" Class="py-5 px-7_5 pb-0 border-custom my-5">
+    <div class="d-flex flex-md-row flex-column justify-space-between gap-3">
+        <div class="d-flex flex-md-row flex-column gap-4 position-relative">
+            <MudOverlay @bind-Visible="_StatusCountIsLoading" LightBackground="true" Absolute="true">
+                <MudProgressCircular Color="Color.Primary" Size="Size.Medium" Indeterminate="true" />
+            </MudOverlay>
+
+            <MudPaper Elevation="0" Class="border-1 border-dotted pa-3" Style="min-width: 157px !important">
+                <div class="d-flex flex-row gap-1 align-center">
+                    <MudIcon Icon="@Icons.Material.Outlined.InsertDriveFile" Color="Color.Info" />
+                    <MudText Typo="Typo.h6" Inline="true">@_TotalDraft</MudText>
+                </div>
+                <MudText Class="text-muted">Draf</MudText>
+            </MudPaper>
+
+            <MudPaper Elevation="0" Class="border-1 border-dotted pa-3" Style="min-width: 157px !important">
+                <div class="d-flex flex-row gap-1 align-center">
+                    <MudIcon Icon="@Icons.Material.Filled.Close" Color="Color.Error" />
+                    <MudText Typo="Typo.h6" Inline="true">@_TotalExpired</MudText>
+                </div>
+                <MudText Class="text-muted">Kode Kadaluwarsa</MudText>
+            </MudPaper>
+
+            <MudPaper Elevation="0" Class="border-1 border-dotted pa-3" Style="min-width: 157px !important">
+                <div class="d-flex flex-row gap-1 align-center">
+                    <MudIcon Icon="@Icons.Material.Filled.Check" Color="Color.Success" />
+                    <MudText Typo="Typo.h6" Inline="true">@_TotalActive</MudText>
+                </div>
+                <MudText Class="text-muted">Kode Aktif</MudText>
+            </MudPaper>
+        </div>
+
+        <div class="d-flex align-center justify-end">
+            <MudButton Variant="Variant.Filled" Color="Color.Warning" OnClick="AddData" DropShadow="false">Tambah Data</MudButton>
+        </div>
+    </div>
+</MudPaper>
+
+<MudPaper Elevation="0" Class="pt-5 px-7_5 border-custom pb-0">
+    <div class="d-flex flex-md-row flex-column gap-4 mb-5">
+        <div class="d-flex flex-0">
+            <div>
+                <MudText Typo="Typo.h6">Daftar Kode Pembayaran</MudText>
+                <MudText Class="text-muted">Total @_TotalData Kode Pembayaran</MudText>
+            </div>
+        </div>
+
+        <div class="d-flex flex-auto align-center">
+            <MudTextField @bind-Value="_FilterSearch" Label="Search" Class="m-0" Placeholder="Kode Pembayaran" DebounceInterval="300" OnDebounceIntervalElapsed="@(_ => _Table.ReloadServerData())" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable OnClearButtonClick="@(_ => _Table.ReloadServerData())" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" />
+        </div>
+
+        <div class="d-flex flex-auto align-center">
+            <MudDateRangePicker DateRange="@_FilterDateRange" DateRangeChanged="FilterDateRangeChanged" Label="Date Range" Variant="Variant.Outlined" PickerVariant="PickerVariant.Dialog" Margin="Margin.Dense" DateFormat="dd MMMM yyyy" Clearable="true" />
+        </div>
+
+        <div class="d-flex flex-0 align-center">
+            <MudSelect T="FilterSelect" @bind-Value="@_FilterStatusSelected" ToStringFunc="@(_ => _?.Value)" SelectedValuesChanged="@(_ => _Table.ReloadServerData())" Class="m-0"
+                       Label="Status" Variant="Variant.Outlined" Dense="true" Margin="Margin.Dense">
+
+                @foreach (var item in _FilterStatusItems)
+                {
+                    <MudSelectItem Value="@item" />
+                }
+            </MudSelect>
+        </div>
+
+        <div class="d-flex flex-0 align-center">
+            <MudIconButton Icon="@Icons.Material.Filled.Refresh" Variant="Variant.Filled" Color="Color.Warning" DropShadow="false" OnClick="@(_ => _Table.ReloadServerData())" />
+        </div>
+    </div>
+
+    @if (_SelectedItems.Count > 0)
+    {
+        <MudDivider Class="my-3" />
+
+        <div class="d-flex justify-space-between mb-3">
+            <div class="d-flex align-center">
+                <MudText>Data Terpilih : @_SelectedItems.Count</MudText>
+                <MudTooltip Text="Reset Data Selected">
+                    <MudIconButton Icon="@Icons.Material.Filled.Refresh" Color="Color.Error" Size="Size.Small" OnClick="ResetDataChecked" />
+                </MudTooltip>
+            </div>
+
+            <div class="d-flex align-center gap-3">
+                <MudButton Variant="Variant.Filled" Size="Size.Small" Color="Color.Error" DropShadow="false" OnClick="DeleteAll">Void</MudButton>
+                <MudButton Variant="Variant.Filled" Size="Size.Small" Color="Color.Success" DropShadow="false" OnClick="SubmitAll">Submit</MudButton>
+            </div>
+        </div>
+    }
+
+    <div class="position-relative">
+        <MudDataGrid @ref="_Table" T="TableRowWrapper<GroupContributionPaymentCodeResponse>" ServerData="GetDataTable"
+                     SortMode="SortMode.Single" ColumnResizeMode="ResizeMode.Column"
+                     Striped="true" Hover="true" Dense="true" Elevation="0" HeaderClass="text-muted text-transform-uppercase">
+            <Columns>
+                <PropertyColumn Property="_ => _.No" Title="No" Sortable="false" StickyLeft="true" HeaderClass="w-50px" />
+                <TemplateColumn HeaderClass="w-50px text-center" CellClass="text-center" Sortable="false" StickyLeft="true">
+                    <HeaderTemplate>
+                        <MudCheckBox T="bool" Value="@_HeaderChecked" ValueChanged="HeaderCheckedChanged" Dense="true" Size="Size.Small" Color="Color.Primary" UncheckedColor="Color.Default" />
+                    </HeaderTemplate>
+                    <CellTemplate>
+                        @if (context.Item.Data.Status == StatusApproval.Draft)
+                        {
+                            <MudCheckBox T="bool" Value="@context.Item.IsChecked" ValueChanged="@(value => ItemCheckedChanged(context.Item, value))" Dense="true" Size="Size.Small" Color="Color.Primary" UncheckedColor="Color.Default" />
+                        }
+                    </CellTemplate>
+                </TemplateColumn>
+                <PropertyColumn Property="_ => _.Data.PaymentCode" Title="Kode Pembayaran" />
+                <PropertyColumn Property="@(_ => $"{_.Data.StartDate:dd MMMM yyyy} - {_.Data.EndDate:dd MMMM yyyy}")" Title="Periode Tanggal Kode" />
+                <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="Total Gross" Sortable="false">
+                    <CellTemplate>
+                        @(context.Item.Data.TotalGrossAmount.Value.ToCurrencyFormat())
+                    </CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn HeaderClass="text-center" CellClass="text-center" Title="Status" Sortable="false">
+                    <CellTemplate>
+                        @((MarkupString)context.Item.Data.Status.ToBadgeFormat(_CustomStatus))
+                    </CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn HeaderClass="text-center" CellClass="text-center" Title="Aksi" Sortable="false" StickyRight="true">
+                    <CellTemplate>
+                        <div class="d-flex gap-1">
+                            @if (context.Item.Data.Status == StatusApproval.Draft)
+                            {
+                                <MudTooltip Text="Ubah Data">
+                                    <MudIconButton Icon="@Icons.Material.Rounded.Edit" Color="Color.Info" Size="Size.Small" OnClick="@(_ => EditData(context.Item.Data))" />
+                                </MudTooltip>
+                            }
+                        </div>
+                    </CellTemplate>
+                </TemplateColumn>
+            </Columns>
+            
+            <NoRecordsContent>
+                <MudText Align="Align.Center">Data Tidak Ada!</MudText>
+            </NoRecordsContent>
+
+            <PagerContent>
+                <MudDataGridPager PageSizeOptions="StaticMethod.GetPageSize()" />
+            </PagerContent>
+        </MudDataGrid>
+
+        <MudOverlay @bind-Visible="_TableIsLoading" LightBackground="true" Absolute="true">
+            <MudProgressCircular Color="Color.Primary" Size="Size.Medium" Indeterminate="true" />
+        </MudOverlay>
+    </div>
+</MudPaper>

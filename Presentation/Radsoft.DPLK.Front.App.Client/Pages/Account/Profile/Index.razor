@@ -1,0 +1,34 @@
+﻿@page "/Account/Profile"
+
+@using Radsoft.DPLK.Front.App.Client.Pages.Account.Profile.Component
+
+<HeadContent>
+    <style>
+        #kt_app_toolbar {
+            padding: 0 !important;
+        }
+    </style>
+</HeadContent>
+
+<Microsoft.AspNetCore.Components.Sections.SectionContent SectionName="PageTitle">
+    <div></div>
+</Microsoft.AspNetCore.Components.Sections.SectionContent>
+
+<CascadingValue Value="this">
+    @if (_MainContent._LoggedUser is not null && _MainContent._LoggedUser.ParticipantType == ParticipantType.Individu)
+    {
+        <Individu />
+    }
+    else if (_MainContent._LoggedUser is not null && _MainContent._LoggedUser.ParticipantType == ParticipantType.Group && _MainContent._LoggedUser.IsPic)
+    {
+        <Group />
+    }
+    else if (_MainContent._LoggedUser is not null && _MainContent._LoggedUser.ParticipantType == ParticipantType.Group && !_MainContent._LoggedUser.IsPic)
+    {
+        <Member GroupParticipantMemberId="_MainContent._LoggedUser.GroupParticipantMemberId" IsPic="false" />
+    }
+    else
+    {
+        <h5>Loading....</h5>
+    }
+</CascadingValue>

@@ -1,0 +1,12 @@
+﻿global using AutoMapper;
+global using MediatR;
+global using Microsoft.Extensions.Logging;
+global using Radsoft.DPLK.Front.Core.Model;
+global using Radsoft.DPLK.Front.Core.Helpers;
+global using Radsoft.DPLK.Front.Core.Query;
+global using Radsoft.DPLK.Front.Data;
+global using Radsoft.DPLK.Front.Data.UnitOfWork;
+global using Radsoft.DPLK.Front.Shared;
+global using Radsoft.DPLK.Front.Shared.Model;
+global using Microsoft.EntityFrameworkCore;
+//global using Radsoft.DPLK.Front.Shared.Helper;

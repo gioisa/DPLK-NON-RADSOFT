@@ -1,0 +1,52 @@
+﻿@page "/Iuran"
+
+<HeadContent>
+    <style>
+        #kt_app_toolbar {
+            padding: 0 !important;
+        }
+    </style>
+</HeadContent>
+
+<Microsoft.AspNetCore.Components.Sections.SectionContent SectionName="Toolbar">
+    <MudPaper Elevation="0" Width="100%" Class="pt-5 pb-0 border-custom border-left-0 border-top-0 border-right-0">
+        <div class="app-container container-xxl d-flex flex-column gap-2">
+            <div>
+                <ul class="breadcrumb breadcrumb-separator">
+                    <li class="breadcrumb-item text-muted">
+                        <a href="/" class="text-warning">Home</a>
+                    </li>
+                    <li class="breadcrumb-item text-muted">Iuran</li>
+                    <li class="breadcrumb-item text-muted">@_ActiveTabName</li>
+                </ul>
+            </div>
+
+            <div>
+                <MudText Class="fw-semibold fs-4">@_ActiveTabName</MudText>
+            </div>
+
+            <div>
+                <MudTabs ActivePanelIndex="@_ActiveTabIndex" ActivePanelIndexChanged="ActiveTabIndexChanged" TabPanelClass="text-transform-initital text-warning" SliderColor="Color.Warning">
+                    <MudTabPanel Text="Kode Pembayaran"/>
+                    <MudTabPanel Text="Pengajuan Iuran"/>
+                </MudTabs>
+            </div>
+        </div>
+    </MudPaper>
+</Microsoft.AspNetCore.Components.Sections.SectionContent>
+
+<Microsoft.AspNetCore.Components.Sections.SectionContent SectionName="PageTitle">
+    <div></div>
+</Microsoft.AspNetCore.Components.Sections.SectionContent>
+
+
+@switch (_ActiveTabIndex)
+{
+    case 0:
+        <Radsoft.DPLK.Front.App.Client.Pages.Iuran.Tab.PaymentCode.Index />
+        break;
+
+    case 1:
+        <Radsoft.DPLK.Front.App.Client.Pages.Iuran.Tab.ContributionRequest.Index />
+        break;
+}

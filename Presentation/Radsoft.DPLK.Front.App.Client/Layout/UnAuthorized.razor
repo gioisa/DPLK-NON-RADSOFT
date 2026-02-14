@@ -1,0 +1,7 @@
+﻿@page "/UnAuthorized"
+
+@layout Radsoft.DPLK.Front.App.Client.Layout.BlankLayoutWithAuth
+
+<NotificationActivity Image="UnAuthorized.png" ImageWidth="350" Subject="Access Denied" Description="@("<p>Sorry, you're not authorized to reach this page.</p><p>You may need to log in as a different user.</p>")">
+    <MudButton Variant="Variant.Filled" Color="Color.Warning" Size="Size.Large" Class="px-20" DropShadow="false" Href="/">Back to Home</MudButton>
+</NotificationActivity>

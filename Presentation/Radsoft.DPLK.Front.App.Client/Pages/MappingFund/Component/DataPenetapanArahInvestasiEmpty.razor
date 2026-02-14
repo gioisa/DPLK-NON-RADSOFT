@@ -1,0 +1,19 @@
+﻿<div class="d-flex flex-column align-center justify-center" style="min-height: 70vh;">
+    <MudImage Src="Images/NotFoundImage.png" Width="300" Height="300" Class="mb-5" />
+    <div class="pb-5">
+        <MudText Typo="Typo.h5" Align="Align.Center" Class="text-success">
+            <b>@_TitleText</b>
+        </MudText>
+    </div>
+    <MudText Align="Align.Center" Class="text-muted">
+        <div class="col-6 text-center mx-auto  pb-5">
+            @_MessageText
+        </div>
+        <div class="col-8 text-center mx-auto @_ButtonClass">
+            <MudButton Variant="Variant.Filled" OnClick="NavigateToAddIndividu" Color="Color.Warning">
+                Buat Penetapan Arah Investasi
+            </MudButton>
+        </div>
+    </MudText>
+
+</div>

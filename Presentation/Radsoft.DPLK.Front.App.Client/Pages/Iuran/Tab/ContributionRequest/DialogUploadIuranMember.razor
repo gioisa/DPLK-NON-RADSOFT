@@ -1,0 +1,57 @@
+﻿<MudDialog Class="mud-dialog-custom" ActionsClass="z-30">
+    <DialogContent>
+        <MudOverlay @bind-Visible="_DialogIsLoading" LightBackground="true">
+            <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+        </MudOverlay>
+
+        <section>
+            <MudButton Variant="Variant.Text" Color="Color.Info" StartIcon="@IconsExtension.FileExcelLine" OnClick="DownloadTemplate">Download Template</MudButton>
+        </section>
+
+        <section>
+            @if (_File == null)
+            {
+                <MudFileUpload T="IReadOnlyList<IBrowserFile>" OnFilesChanged="UploadFileChanged" Hidden="false" Accept=".xlsx" InputClass="absolute mud-width-full mud-height-full overflow-hidden z-20" InputStyle="opacity:0"
+                               @ondragenter="SetDragClass" @ondragleave="ClearDragClass" @ondragend="ClearDragClass">
+                    <ActivatorContent>
+                        <MudPaper Height="150px" Outlined="true" Class="@_DragClass">
+                            <div class="d-flex justify-center">
+                                <MudIcon Icon="@IconsExtension.Upload2Line" Color="Color.Info" Size="Size.Large" />
+                            </div>
+                            <MudText Class="d-flex justify-center">Click or drag file to this area to upload</MudText>
+                            <MudText Class="d-flex justify-center opacity-75"><small>Support for a single.</small></MudText>
+                        </MudPaper>
+                    </ActivatorContent>
+                </MudFileUpload>
+            }
+            else
+            {
+                <MudPaper Elevation="0" Outlined="true" Class="mt-1">
+                    <MudList T="string">
+                        <MudListItem Icon="@IconsExtension.FileExcelLine">
+                            <ChildContent>
+                                <div class="d-flex align-center gap-2">
+                                    <MudText>@_File.Filename</MudText>
+
+                                    <div>
+                                        <MudTooltip Text="Delete Data">
+                                            <MudIconButton Icon="@Icons.Material.Filled.Clear" Size="Size.Small" Color="Color.Error" OnClick="@(_ => ClearFile())" />
+                                        </MudTooltip>
+                                    </div>
+                                </div>
+                            </ChildContent>
+                        </MudListItem>
+                    </MudList>
+                </MudPaper>
+            }
+        </section>
+    </DialogContent>
+
+    <DialogActions>
+        @if (!_DialogIsLoading)
+        {
+            <MudButton StartIcon="@Icons.Material.Filled.Cancel" Variant="Variant.Filled" Color="Color.Error" Size="Size.Small" DropShadow="false" OnClick="@(_ => _MudDialog.Cancel())">Cancel</MudButton>
+            <MudButton StartIcon="@Icons.Material.Filled.Save" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" DropShadow="false" OnClick="Process">Process</MudButton>
+        }
+    </DialogActions>
+</MudDialog>

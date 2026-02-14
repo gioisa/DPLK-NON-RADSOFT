@@ -1,0 +1,75 @@
+﻿@page "/InvestmentTransfer/Add"
+@page "/InvestmentTransfer/Edit/{Id:guid}"
+@using Radsoft.DPLK.Front.App.Client.Pages.InvestmentTransfer.Component
+
+<PageTitle>DPLK - Pengalihan Paket Investasi</PageTitle>
+
+<MudPaper Elevation="0" Class="pb-5 pt-7_5 px-7_5 border-custom border-bottom-0 fixed-header">
+    <MudContainer MaxWidth="MaxWidth.Large" Class="p-0">
+        <div class="d-flex flex-md-row flex-column gap-4 justify-space-between">
+            <div class="d-flex flex-0">
+                <div>
+                    <MudText Class="text-muted">Dana Pensiun Lembaga Keuangan</MudText>
+                    <MudText Class="fw-bold font-size-24px">Pengalihan Paket Investasi - @_ActiveTabName</MudText>
+                </div>
+            </div>
+
+            <div class="d-flex flex-column align-end gap-2">
+                @if (_IsDraftMode)
+                {
+                    <div class="d-flex align-items-center">
+                        <MudIcon Icon="@Icons.Material.Filled.Edit" Size="Size.Small" Color="Color.Warning" Class="mr-1" />
+                        <span class="badge badge-light-warning p-2">Melanjutkan Draft</span>
+                    </div>
+                }
+                <div class="d-flex align-center gap-3">
+                    <MudButton Variant="Variant.Outlined" OnClick="NavigateBack" DropShadow="false" Disabled="@_IsSaving">Kembali</MudButton>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Save" DropShadow="false" Disabled="@_IsSaving">
+                        @if (_IsSaving)
+                        {
+                            <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" Color="Color.Inherit" />
+                            <MudText Class="ms-2">Menyimpan...</MudText>
+                        }
+                        else
+                        {
+                            <MudText>@(_ActiveTabIndex == 2 ? "Selesai & Submit" : "Simpan & Lanjutkan")</MudText>
+                        }
+                    </MudButton>
+                </div>
+               
+            </div>
+        </div>
+    </MudContainer>
+</MudPaper>
+
+@if (_IsLoadingDraft)
+{
+    <MudContainer MaxWidth="MaxWidth.Large" Class="p-7_5">
+        <div class="d-flex justify-center align-center" style="min-height: 400px;">
+            <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+            <MudText Class="ml-3">Memuat draft...</MudText>
+        </div>
+    </MudContainer>
+}
+else
+{
+    <MudTabs @bind-ActivePanelIndex="_ActiveTabIndex"
+             TabHeaderClass="box-shadow-custom border-custom border-top-0 tab-container tab-container-maxwidth-lg fixed-header-tab"
+             PanelClass="pt-7_5 mud-container mud-container-maxwidth-lg p-0 margin-top-30px"
+             TabPanelClass="text-transform-initital">
+
+        <MudTabPanel Text="Informasi Pribadi">
+            <InformasiPribadi InvestmentTransferId="_InvestmentTransferId" @ref="_InformasiPribadi" />
+        </MudTabPanel>
+
+    <MudTabPanel Text="Upload Dokumen" Disabled="@(!_IsTab1Saved)">
+        <UploadDokumen InvestmentTransferId="_InvestmentTransferId" @ref="_UploadDokumen" />
+    </MudTabPanel>
+
+        <MudTabPanel Text="Konfirmasi" Disabled="@(!_IsTab2Saved)">
+            <Konfirmasi InvestmentTransferId="_InvestmentTransferId" @ref="_Konfirmasi" />
+        </MudTabPanel>
+    </MudTabs>
+}
+
+

@@ -1,0 +1,108 @@
+﻿@using Radsoft.DPLK.Front.App.Client.Models
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <base href="/" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DPLK Front</title>
+    <link rel="icon" type="image/png" href="Images/logo.png" />
+
+    <!--Begin Metronic-->
+    <link href="https://fonts.googleapis.com/css?family=Inter:300,400,500,600,700" rel="stylesheet" type="text/css" />
+    <link href="Metronic_v8.1.8/plugins/global/plugins.bundle.css" rel="stylesheet" type="text/css" />
+    <link href="Metronic_v8.1.8/css/style.bundle.css" rel="stylesheet" type="text/css" />
+    <!--End Metronic-->
+
+    <!--Begin Remix Icon-->
+    <link href="Remix Icon_v4.6.0/remixicon.css" rel="stylesheet" type="text/css" />
+    <!--End Remix Icon-->
+
+    <!--Begin MudBlazor-->
+    <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap" rel="stylesheet" type="text/css" />
+    <link href="@Assets["_content/MudBlazor/MudBlazor.min.css"]" rel="stylesheet" type="text/css" />
+    <!--End MudBlazor-->
+
+    <link href="@Assets["app.css"]" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="@Assets["Radsoft.DPLK.Front.App.styles.css"]" />
+
+
+    <ImportMap />
+    <HeadOutlet @rendermode="@_RenderMode" />
+</head>
+<body id="kt_app_body" class="@_ClassBody"
+    data-kt-app-layout="light-header"
+    data-kt-app-header-fixed="true"
+    data-kt-app-toolbar-enabled="true">
+
+    <script>
+        var defaultThemeMode = "light";
+        var themeMode;
+        if (document.documentElement) {
+            if (document.documentElement.hasAttribute("data-bs-theme-mode")) {
+                themeMode = document.documentElement.getAttribute("data-bs-theme-mode");
+            } else {
+                if (localStorage.getItem("data-bs-theme") !== null) {
+                    themeMode = localStorage.getItem("data-bs-theme");
+                } else {
+                    themeMode = defaultThemeMode;
+                }
+            }
+
+            if (themeMode === "system") {
+                themeMode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            }
+
+            document.documentElement.setAttribute("data-bs-theme", themeMode);
+        }
+    </script>
+
+    <!-- Begin Pre-Loader -->
+    <div id="App-Loader-Wrapper" class="d-flex align-center justify-center" style="height: 100%;position: absolute;top: 0;left: 0;right: 0;background: #fdfdfd;z-index: 1000;">
+        <div id="App-Loader" class="w-250px w-md-500px d-flex flex-column gap-3">
+            <div class="loader-logo text-center">
+                <img class="w-70px" src="Images/logo.png" alt="logo">
+            </div>
+            <div id="Progress-Wrapper">
+                <div id="ProgressPercent"></div>
+                <div class="progress" style="background-color: #EAEAEA !important;">
+                    <div id="ProgressBar" class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" style="width:0%"></div>
+                </div>
+            </div>
+            <div id="App-Loader-Information">Please wait a moment.....</div>
+        </div>
+    </div>
+    <!-- End Pre-Loader -->
+
+    <Routes @rendermode="@_RenderMode" />
+
+    <script src="@Assets["_framework/blazor.web.js"]" autostart="false"></script>
+    <script src="@Assets["js/BlazorBoot.js"]"></script>
+    <script src="@Assets["_content/MudBlazor/MudBlazor.min.js"]"></script>
+    <script src="Metronic_v8.1.8/plugins/global/jquery.min.js"></script>
+    <script src="Metronic_v8.1.8/plugins/global/popper.min.js"></script>
+    <script src="Metronic_v8.1.8/js/scripts.bundle.js"></script>
+    <script src="@Assets["js/Utilities.js"]"></script>
+</body>
+</html>
+
+@code {
+    [Inject]
+    private IConfiguration _Config { get; set; }
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+    private List<string> _Pages =
+    [
+        "/Account/Login",
+        "/Account/ResetPassword"
+    ];
+
+    private string _ClassBody => _Pages.Any(_ => HttpContext.Request.Path.StartsWithSegments(_)) ? "app-blank" : "app-default";
+    private IComponentRenderMode _RenderMode => _Config.GetValue<string>("RenderMode") switch
+    {
+        "Auto" => new InteractiveAutoRenderMode(prerender: false),
+        "Server" => new InteractiveServerRenderMode(prerender: false),
+        "Client" => new InteractiveWebAssemblyRenderMode(prerender: false),
+        _ => new InteractiveAutoRenderMode(prerender: false)
+    };
+}

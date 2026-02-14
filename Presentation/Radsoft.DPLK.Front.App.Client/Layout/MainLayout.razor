@@ -1,0 +1,25 @@
+﻿@inherits LayoutComponentBase
+@attribute [Authorize]
+
+<MudThemeProvider />
+<MudPopoverProvider />
+<MudDialogProvider FullWidth="true" Position="DialogPosition.Center" BackdropClick="false" CloseButton="true" />
+<MudSnackbarProvider />
+
+<AuthorizeView>
+    <Authorized>
+        <MainContent>
+            @Body
+        </MainContent>
+    </Authorized>
+
+    <NotAuthorized>
+        <RedirectTo Target="Login" />
+    </NotAuthorized>
+</AuthorizeView>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>

@@ -1,0 +1,146 @@
+﻿@page "/"
+
+<div class="row">
+    <div class="col-lg-3 col-sm-12 mb-4">
+        <MudPaper Elevation="0" Class="p-5 border-custom2">
+            <div class="d-flex flex-row gap-5 align-items-center">
+                <div>
+                    <MudIcon Icon="@IconsExtension.RefrehLine" Size="Size.Large" Class="fs-3x" />
+                </div>
+
+                <div>
+                    <MudText Class="fw-bold">
+                        @if (_FundInvestmentChartIsLoading)
+                        {
+                            <MudSkeleton SkeletonType="SkeletonType.Rectangle" Width="100px" Height="15px" />
+                        }
+                        else
+                        {
+                            @_TotalMarketValue.ToCurrencyFormat(2)
+                        }
+                    </MudText>
+                    <MudText Class="text-muted fs-7">NAB @_NabDate?.ToString("dd-MM-yyyy")</MudText>
+                </div>
+            </div>
+        </MudPaper>
+    </div>
+
+    <div class="col-lg-3 col-sm-12 mb-4">
+        <MudPaper Elevation="0" Class="p-5 border-custom2">
+            <div class="d-flex flex-row gap-5 align-items-center">
+                <div>
+                    <MudIcon Icon="@IconsExtension.MoneyDollarCircleLine" Size="Size.Large" Class="fs-3x" />
+                </div>
+
+                <div>
+                    <MudText Class="fw-bold">
+                        @if (_FundInvestmentChartIsLoading)
+                        {
+                            <MudSkeleton SkeletonType="SkeletonType.Rectangle" Width="100px" Height="15px" />
+                        }
+                        else
+                        {
+                            @_TotalAmount.ToCurrencyFormat(2)
+                        }
+                    </MudText>
+                    <MudText Class="text-muted fs-7">
+                        Total Nilai Aset
+                    </MudText>
+                </div>
+            </div>
+        </MudPaper>
+    </div>
+
+    <div class="col-lg-3 col-sm-12 mb-4">
+        <MudPaper Elevation="0" Class="p-5 border-custom2">
+            <div class="d-flex flex-row gap-5 align-items-center">
+                <div>
+                    <MudIcon Icon="@IconsExtension.PriceTag3Line" Size="Size.Large" Class="fs-3x" />
+                </div>
+
+                <div>
+                    <MudText Class="fw-bold">
+                        @if (_FundInvestmentChartIsLoading)
+                        {
+                            <MudSkeleton SkeletonType="SkeletonType.Rectangle" Width="100px" Height="15px" />
+                        }
+                        else
+                        {
+                            @_TotalUnit.ToCurrencyFormat(4)
+                        }
+                    </MudText>
+                    <MudText Class="text-muted fs-7">Jumlah Unit</MudText>
+                </div>
+            </div>
+        </MudPaper>
+    </div>
+
+    <div class="col-lg-3 col-sm-12 mb-4">
+        <MudPaper Elevation="0" Class="p-5 border-custom2">
+            <div class="d-flex flex-row gap-5 align-items-center">
+                <div>
+                    <MudIcon Icon="@IconsExtension.CoinLine" Size="Size.Large" Class="fs-3x" />
+                </div>
+
+                <div>
+                    <MudText Class="fw-bold text-success">
+                        @if (_FundInvestmentChartIsLoading)
+                        {
+                            <MudSkeleton SkeletonType="SkeletonType.Rectangle" Width="100px" Height="15px" />
+                        }
+                        else
+                        {
+                            @_TotalUnrealized.ToCurrencyFormat(2)
+                        }
+                    </MudText>
+                    <MudText Class="text-muted fs-7">
+                        Untung / Rugi Belum Realisasi
+                    </MudText>
+                </div>
+            </div>
+        </MudPaper>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6 col-sm-12 mb-4">
+        <MudPaper Elevation="0" Class="p-5 border-custom2 relative">
+            <MudOverlay @bind-Visible="_FundInvestmentChartIsLoading" LightBackground="true" Absolute="true">
+                <MudProgressCircular Color="Color.Primary" Size="Size.Medium" Indeterminate="true" />
+            </MudOverlay>
+
+            <MudText Typo="Typo.h6" Class="mb-3">Kepemilikan Kategori Investasi %</MudText>
+
+            <ApexCharts.ApexChart @ref="_FundInvestmentChart" TItem="FundInvestmentChart" Width="@("100%")" Height="350" Options="@_FundInvestmentChartOptions">
+                <ApexCharts.ApexPointSeries TItem="FundInvestmentChart"
+                                            Items="@_FundInvestmentDataChart"
+                                            Name="Fund Investment"
+                                            SeriesType="ApexCharts.SeriesType.Pie"
+                                            XValue="@(_ => _.Fund)"
+                                            YAggregate="@(_ => _.Sum(__ => __.Value))"
+                                            ShowDataLabels />
+            </ApexCharts.ApexChart>
+        </MudPaper>
+    </div>
+
+    <div class="col-lg-6 col-sm-12 mb-4">
+        <MudPaper Elevation="0" Class="p-5 border-custom2 relative">
+            <MudOverlay @bind-Visible="_NewsIsLoading" LightBackground="true" Absolute="true">
+                <MudProgressCircular Color="Color.Primary" Size="Size.Medium" Indeterminate="true" />
+            </MudOverlay>
+
+            <MudText Typo="Typo.h6" Class="mb-3">News</MudText>
+
+            <MudList T="string">
+                @foreach (var item in _News)
+                {
+                    <MudListItem T="string">
+                        <MudText Class="fs-8 text-muted">@item.CreatedAt.ToString("dd MMMM yyyy")</MudText>
+                        <MudText Class="my-3" Typo="Typo.h5">@item.Title</MudText>
+                        <MudText>@item.Content</MudText>
+                    </MudListItem>
+                }
+            </MudList>
+        </MudPaper>
+    </div>
+</div>

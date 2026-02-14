@@ -1,0 +1,20 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using AutoMapper;
+using {{namespace}}.Data.Model;
+
+namespace {{namespace}}.Core.Model;
+
+public partial class {{name}}Response : IMapResponse<{{name}}Response, {{namespace}}.Data.Model.{{model}}>
+{
+{{attributes}}
+
+    public void Mapping(IMappingExpression<{{namespace}}.Data.Model.{{model}}, {{name}}Response> map)
+    {
+        //use this for mapping
+        //map.ForMember(d => d.object, opt => opt.MapFrom(s => s.EF_COLUMN));
+    }
+}

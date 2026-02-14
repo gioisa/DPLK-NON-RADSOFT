@@ -1,0 +1,323 @@
+﻿@page "/Portfolio"
+
+@attribute [Authorize(Roles = "Participant")]
+
+<HeadContent>
+    <style>
+        #kt_app_toolbar {
+            padding: 0 !important;
+        }
+    </style>
+</HeadContent>
+
+<Microsoft.AspNetCore.Components.Sections.SectionContent SectionName="Toolbar">
+    <MudPaper Elevation="0" Width="100%" Class="p-7_5 border-custom2 border-left-0 border-top-0 border-right-0">
+        <div class="app-container container-xxl d-flex flex-md-row flex-column justify-space-between align-items-center">
+            <div class="d-flex flex-column gap-2">
+                <div>
+                    <ul class="breadcrumb breadcrumb-separator">
+                        <li class="breadcrumb-item text-muted">
+                            <a href="/" class="text-warning">Home</a>
+                        </li>
+                        <li class="breadcrumb-item text-muted">Portfolio @SectionTitle()</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <MudText Class="fw-semibold fs-4">Portfolio @SectionTitle()</MudText>
+                </div>
+            </div>
+
+            <div class="d-flex flex-md-row flex-column align-items-center gap-3">
+                <MudAutocomplete T="ProductResponse" Variant="Variant.Outlined" Dense="true" Margin="Margin.Dense" Placeholder="Pilih atau Cari Data"
+                                 Value="@_FilterProductSelectedItem" ValueChanged="@ProductChanged" SearchFunc="@((_, __) => SearchProduct(_))" ToStringFunc="@(_ => _ == null ? null : $"{_.Code} - {_.Name}")"
+                                 MaxItems="10" ShowProgressIndicator="true" ResetValueOnEmptyText="true" Clearable>
+                    <MoreItemsTemplate>
+                        <MudText Align="Align.Center" Class="px-4 py-1 font-size-10pt">
+                            Hanya 10 data pertama yang ditampilkan. Harap lakukan pencarian jika data yang diharapkan tidak tampil.
+                        </MudText>
+                    </MoreItemsTemplate>
+                </MudAutocomplete>
+
+                @if (_LoggedUser != null && _LoggedUser.ParticipantType == ParticipantType.Group && _LoggedUser.IsPic)
+                {
+                    <MudTextField T="string" Value="@(_MemberSelected?.Name ?? string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="true" Class="cursor-pointer" Placeholder="Pilih Member"
+                                  Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Filled.Search" OnAdornmentClick="ShowDialogReferenceMember" @onclick="ShowDialogReferenceMember"
+                                  Clearable OnClearButtonClick="@(_ => OnClearReferenceMember())" />
+                }
+
+            </div>
+        </div>
+
+    </MudPaper>
+</Microsoft.AspNetCore.Components.Sections.SectionContent>
+
+<Microsoft.AspNetCore.Components.Sections.SectionContent SectionName="PageTitle">
+    <div></div>
+</Microsoft.AspNetCore.Components.Sections.SectionContent>
+
+<MudPaper Elevation="0" Width="100%" Class="p-5 border-custom2 my-5">
+    <div class="d-flex justify-space-between align-items-center">
+        <div class="d-flex flex-md-row flex-column gap-10 relative">
+            <MudOverlay @bind-Visible="_HeaderInfoIsLoading" LightBackground="true" Absolute="true">
+                <MudProgressCircular Color="Color.Primary" Size="Size.Small" Indeterminate="true" />
+            </MudOverlay>
+
+            <div>
+                <MudText Class="fw-semibold">@_Name</MudText>
+                <MudText Class="text-muted fw-semibold"><small>Nama Peserta</small></MudText>
+            </div>
+
+            <div>
+                <MudText Class="fw-semibold">@_DateOfBirth</MudText>
+                <MudText Class="text-muted fw-semibold"><small>Tanggal Lahir</small></MudText>
+            </div>
+
+            <div>
+                <MudText Class="fw-semibold">@_Id</MudText>
+                <MudText Class="text-muted fw-semibold"><small>@_IdLabel</small></MudText>
+            </div>
+
+            <div>
+                <MudText Class="fw-semibold">@_DocumenNo</MudText>
+                <MudText Class="text-muted fw-semibold"><small>No Dokumen</small></MudText>
+            </div>
+
+            @if (_LoggedUser != null && _LoggedUser.ParticipantType == ParticipantType.Group)
+            {
+                <div>
+                    <MudText Class="fw-semibold">@_CompanyName</MudText>
+                    <MudText Class="text-muted fw-semibold"><small>Nama Perusahaan</small></MudText>
+                </div>
+
+                <div>
+                    <MudText Class="fw-semibold">@_CompanyAddress</MudText>
+                    <MudText Class="text-muted fw-semibold"><small>Alamat Perusahaan</small></MudText>
+                </div>
+            }
+        </div>
+
+        <div>
+            <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.CloudDownload" OnClick="@Download">Download</MudButton>
+        </div>
+    </div>
+</MudPaper>
+
+<div class="row">
+    <div class="col-lg-7 col-sm-12 mb-4">
+        <MudPaper Elevation="0" Width="100%" Class="p-5 border-custom2 mb-5 relative">
+            <MudOverlay @bind-Visible="_ListInformasiFundInvestmentIsLoading" LightBackground="true" Absolute="true">
+                <MudProgressCircular Color="Color.Primary" Size="Size.Medium" Indeterminate="true" />
+            </MudOverlay>
+
+            <MudText Typo="Typo.h6" Class="mb-3">Informasi Kepemilikan Kategori Investasi</MudText>
+
+            <MudSimpleTable Elevation="0" Bordered="true" Dense="true" Outlined="true" Striped="true">
+                <thead>
+                    <tr class="text-center">
+                        <th rowspan="2">Nama Reksadana</th>
+                        <th rowspan="2">Tipe Reksadana</th>
+                        <th rowspan="2">Mata Uang</th>
+                        <th>NAB</th>
+                        <th rowspan="2">% Kepemilikan</th>
+                    </tr>
+                    <tr class="text-center">
+                        <th>@(_ListInformasiFundInvestment.Count > 0 ? _ListInformasiFundInvestment.Select(a => a.Date.ToString("dd-MMM-yy")).FirstOrDefault() : "-")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in _ListInformasiFundInvestment)
+                    {
+                        <tr>
+                            <td>@item.Fund</td>
+                            <td>@item.FundType?.Value</td>
+                            <td class="text-center">@item.Currency?.Value</td>
+                            <td class="text-right">@item.TotalMarketValue.ToCurrencyFormat(2)</td>
+                            <td class="text-right">@((item.KepemilikanPersen * 100).ToCurrencyFormat(2))%</td>
+                        </tr>
+                    }
+
+                    <tr class="fw-bold">
+                        <td>Total</td>
+                        <td></td>
+                        <td></td>
+                        <td class="text-right">@_ListInformasiFundInvestment.Sum(a => a.TotalMarketValue).ToCurrencyFormat(2)</td>
+                        <td class="text-right">@((_ListInformasiFundInvestment.Sum(a => a.KepemilikanPersen) * 100).ToCurrencyFormat(0))%</td>
+                    </tr>
+                </tbody>
+            </MudSimpleTable>
+        </MudPaper>
+
+        <MudPaper Elevation="0" Width="100%" Class="p-5 border-custom2 relative">
+            <MudOverlay @bind-Visible="_ListInformasiPemilikRekeningIsLoading" LightBackground="true" Absolute="true">
+                <MudProgressCircular Color="Color.Primary" Size="Size.Medium" Indeterminate="true" />
+            </MudOverlay>
+
+            <MudText Typo="Typo.h6" Class="mb-3">Informasi Rekening</MudText>
+
+            <MudSimpleTable Elevation="0" Bordered="true" Dense="true" Outlined="true" Striped="true">
+                <thead>
+                    <tr class="text-center">
+                        <th>Nama Reksadana</th>
+                        <th>Peserta</th>
+                        <th>Pemberi Kerja</th>
+                        <th>% Kepemilikan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in _ListInformasiPemilikRekening)
+                    {
+                        <tr>
+                            <td>@item.ContributionType.Value</td>
+                            <td class="text-right">@item.NetAmount.ToCurrencyFormat(2)</td>
+                            <td class="text-right">@item.EmployerNetAmount.ToCurrencyFormat(2)</td>
+                            <td class="text-right">@((item.KepemilikanPersen * 100).ToCurrencyFormat(2))%</td>
+                        </tr>
+                    }
+
+                    <tr class="fw-bold">
+                        <td>Total</td>
+                        <td class="text-right">@_ListInformasiPemilikRekening.Sum(a => a.NetAmount).ToCurrencyFormat()</td>
+                        <td class="text-right">@_ListInformasiPemilikRekening.Sum(a => a.EmployerNetAmount).ToCurrencyFormat()</td>
+                        <td class="text-right">@((_ListInformasiPemilikRekening.Sum(a => a.KepemilikanPersen) * 100).ToCurrencyFormat(0))%</td>
+                    </tr>
+                </tbody>
+            </MudSimpleTable>
+        </MudPaper>
+    </div>
+
+    <div class="col-lg-5 col-sm-12 mb-4">
+        <MudPaper Elevation="0" Class="p-5 border-custom2">
+            <MudText Typo="Typo.h6" Class="mb-3">Kepemilikan Kategori Investasi %</MudText>
+            
+            <ApexCharts.ApexChart @ref="_FundInvestmentChart" TItem="FundInvestmentChart" Width="@("100%")" Height="350" Options="@_FundInvestmentChartOptions">
+                <ApexCharts.ApexPointSeries
+                    TItem="FundInvestmentChart"
+                    Items="@_FundInvestmentDataChart"
+                    Name="Fund Investment"
+                    SeriesType="ApexCharts.SeriesType.Pie"
+                    XValue="@(_ => _.Fund)"
+                    YAggregate="@(_ => _.Sum(__ => __.Value))"
+                    ShowDataLabels/>
+            </ApexCharts.ApexChart>
+        </MudPaper>
+    </div>
+</div>
+
+<MudPaper Elevation="0" Width="100%" Class="p-5 border-custom2 relative">
+    <MudText Typo="Typo.h6" Class="mb-3">Informasi Pengembangan Investasi</MudText>
+
+    <MudOverlay @bind-Visible="_TableIsLoading" LightBackground="true" Absolute="true">
+        <MudProgressCircular Color="Color.Primary" Size="Size.Medium" Indeterminate="true" />
+    </MudOverlay>
+
+    <MudDataGrid @ref="_Table" T="TableRowWrapper<FundPositionResponse>" ServerData="GetDataTable"
+                 SortMode="SortMode.Single" ColumnResizeMode="ResizeMode.Column" Outlined="true"
+                 Striped="true" Hover="true" Dense="true" Elevation="0" HeaderClass="text-muted text-transform-uppercase">
+
+        <Header>
+            @if (_LoggedUser != null && _LoggedUser.ParticipantType == ParticipantType.Group)
+            {
+                <MudTh colspan="@(_MemberSelected is null ? 4 : 3)" Class="sticky-left"></MudTh>
+                <MudTh colspan="3"></MudTh>
+                <MudTh colspan="2" Class="text-center">UNIT</MudTh>
+                <MudTh colspan="2" Class="text-center">NILAI PEMBELIAN</MudTh>
+                <MudTh colspan="2" Class="text-center">NILAI PASAR</MudTh>
+                <MudTh colspan="2" Class="text-center">PENDAPATAN BELUM REALISASI</MudTh>
+            }
+        </Header>
+        <Columns>
+            <PropertyColumn Property="_ => _.No" Title="No" Sortable="false" StickyLeft="true" HeaderStyle="min-width: 60px !important;" />
+            <PropertyColumn Property="_ => _.Data.ParticipantName" Title="Member" StickyLeft="true" HeaderStyle="min-width: 60px !important; left: 60px !important;" CellStyle="left: 60px !important;" Hidden="@((_LoggedUser != null && _LoggedUser.ParticipantType == ParticipantType.Individu) || _MemberSelected is not null)" />
+            <PropertyColumn Property="_ => _.Data.FundName" Title="Nama Reksadana" StickyLeft="true" HeaderStyle="@($"min-width: 100px !important; left: {(((_LoggedUser != null && _LoggedUser.ParticipantType == ParticipantType.Individu) || _MemberSelected is not null) ? "60px" : "120px")} !important;")" CellStyle="@($"left: {(((_LoggedUser != null && _LoggedUser.ParticipantType == ParticipantType.Individu) || _MemberSelected is not null) ? "60px" : "120px")} !important;")" />
+            <PropertyColumn Property="_ => _.Data.SourceOfFundType.ToStringFormat()" Title="Sumber Iuran" StickyLeft="true" HeaderStyle="@($"min-width: 100px !important; left: {(((_LoggedUser != null && _LoggedUser.ParticipantType == ParticipantType.Individu) || _MemberSelected is not null) ? "160px" : "220px")} !important;")" CellStyle="@($"left: {(((_LoggedUser != null && _LoggedUser.ParticipantType == ParticipantType.Individu) || _MemberSelected is not null) ? "160px" : "220px")} !important;")" />
+            <PropertyColumn Property="_ => _.Data.FundCurrency" Title="Mata Uang" />
+            <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="Nav Amount" Sortable="false">
+                <CellTemplate>
+                    @(context.Item.Data.Nav?.ToCurrencyFormat() ?? string.Empty)
+                </CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="AVG Price" Sortable="false">
+                <CellTemplate>
+                    @(context.Item.Data.AvgPrice?.ToCurrencyFormat(4) ?? string.Empty)
+                </CellTemplate>
+            </TemplateColumn>
+
+
+            @* <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="Gabungan" Sortable="false" Hidden="@(_LoggedUser != null && _LoggedUser.ParticipantType == ParticipantType.Individu)">
+                <CellTemplate>
+                    @((context.Item.Data.EmployerUnit + context.Item.Data.Unit)?.ToCurrencyFormat() ?? string.Empty)
+                </CellTemplate>
+            </TemplateColumn> *@
+            <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="Perusahaan" Sortable="false" Hidden="@(_LoggedUser != null && _LoggedUser.ParticipantType == ParticipantType.Individu)">
+                <CellTemplate>
+                    @(context.Item.Data.EmployerUnit?.ToCurrencyFormat(4) ?? string.Empty)
+                </CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="@(_LoggedUser != null && _LoggedUser.ParticipantType == ParticipantType.Individu ? "UNIT" : "INDIVIDU")" Sortable="false">
+                <CellTemplate>
+                    @(context.Item.Data.Unit?.ToCurrencyFormat(4) ?? string.Empty)
+                </CellTemplate>
+            </TemplateColumn>
+
+
+            @* <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="Gabungan" Sortable="false" Hidden="@(_LoggedUser != null && _LoggedUser.ParticipantType == ParticipantType.Individu)">
+                <CellTemplate>
+                    @($"Rp.{(context.Item.Data.EmployerAmount + context.Item.Data.Amount)?.ToCurrencyFormat(null)}" ?? string.Empty)
+                </CellTemplate>
+            </TemplateColumn> *@
+            <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="Perusahaan" Sortable="false" Hidden="@(_LoggedUser != null && _LoggedUser.ParticipantType == ParticipantType.Individu)">
+                <CellTemplate>
+                    @($"Rp.{context.Item.Data.EmployerAmount?.ToCurrencyFormat(2)}" ?? string.Empty)
+                </CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="@(_LoggedUser != null && _LoggedUser.ParticipantType == ParticipantType.Individu ? "NILAI PEMBELIAN" : "INDIVIDU")" Sortable="false">
+                <CellTemplate>
+                    @($"Rp.{context.Item.Data.Amount?.ToCurrencyFormat(2)}" ?? string.Empty)
+                </CellTemplate>
+            </TemplateColumn>
+
+
+            @* <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="Gabungan" Sortable="false" Hidden="@(_LoggedUser != null && _LoggedUser.ParticipantType == ParticipantType.Individu)">
+                <CellTemplate>
+                    @($"Rp.{(context.Item.Data.EmployerMarketValue + context.Item.Data.MarketValue)?.ToCurrencyFormat(null)}" ?? string.Empty)
+                </CellTemplate>
+            </TemplateColumn> *@
+            <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="Perusahaan" Sortable="false" Hidden="@(_LoggedUser != null && _LoggedUser.ParticipantType == ParticipantType.Individu)">
+                <CellTemplate>
+                    @($"Rp.{context.Item.Data.EmployerMarketValue?.ToCurrencyFormat(2)}" ?? string.Empty)
+                </CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="@(_LoggedUser != null && _LoggedUser.ParticipantType == ParticipantType.Individu ? "NILAI PASAR" : "INDIVIDU")" Sortable="false">
+                <CellTemplate>
+                    @($"Rp.{context.Item.Data.MarketValue?.ToCurrencyFormat(2)}" ?? string.Empty)
+                </CellTemplate>
+            </TemplateColumn>
+
+
+            @* <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="Gabungan" Sortable="false" Hidden="@(_LoggedUser != null && _LoggedUser.ParticipantType == ParticipantType.Individu)">
+                <CellTemplate>
+                    @($"Rp.{(context.Item.Data.EmployerUnrealized + context.Item.Data.Unrealized)?.ToCurrencyFormat(null)}" ?? string.Empty)
+                </CellTemplate>
+            </TemplateColumn> *@
+            <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="Perusahaan" Sortable="false" Hidden="@(_LoggedUser != null && _LoggedUser.ParticipantType == ParticipantType.Individu)">
+                <CellTemplate>
+                    @($"Rp.{context.Item.Data.EmployerUnrealized?.ToCurrencyFormat(2)}" ?? string.Empty)
+                </CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="@(_LoggedUser != null && _LoggedUser.ParticipantType == ParticipantType.Individu ? "PENDAPATAN BELUM REALISASI" : "INDIVIDU")" Sortable="false">
+                <CellTemplate>
+                    @($"Rp.{context.Item.Data.Unrealized?.ToCurrencyFormat(2)}" ?? string.Empty)
+                </CellTemplate>
+            </TemplateColumn>
+        </Columns>
+
+        <NoRecordsContent>
+            <MudText Align="Align.Center">Data Tidak Ada!</MudText>
+        </NoRecordsContent>
+
+        <PagerContent>
+            <MudDataGridPager PageSizeOptions="StaticMethod.GetPageSize()" />
+        </PagerContent>
+    </MudDataGrid>
+</MudPaper>

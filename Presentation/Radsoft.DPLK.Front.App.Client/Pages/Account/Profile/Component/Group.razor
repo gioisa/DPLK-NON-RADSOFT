@@ -1,0 +1,508 @@
+﻿<Microsoft.AspNetCore.Components.Sections.SectionContent SectionName="Toolbar">
+    <MudPaper Elevation="0" Width="100%" Class="pt-5 pb-0 border-custom border-left-0 border-top-0 border-right-0">
+        <div class="app-container container-xxl d-flex flex-column">
+            <div class="@($"d-flex flex-row justify-space-between gap-2 {(_MemberViewMode ? "mb-5" : "mb-2")}")">
+                <div class="d-flex flex-column gap-2">
+                    <div>
+                        <ul class="breadcrumb breadcrumb-separator">
+                            <li class="breadcrumb-item text-muted">
+                                <a href="/" class="text-warning">Home</a>
+                            </li>
+                            <li class="breadcrumb-item text-muted">Account</li>
+                            <li class="breadcrumb-item text-muted">Profile</li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <MudText Class="fw-semibold fs-4">Kepesertaan - @_Parent._MainContent._LoggedUser.CompanyName</MudText>
+                    </div>
+                </div>
+
+
+                <div class="d-flex align-center gap-3">
+                    @if (_MemberViewMode)
+                    {
+                        <MudButton Variant="Variant.Filled" Size="Size.Small" Color="Color.Info" StartIcon="@Icons.Material.Rounded.ArrowBack" DropShadow="false" OnClick="CancelDetailMember">Back</MudButton>
+                    }
+
+                    @if (_ParticipantChangeRequestId != Guid.Empty)
+                    {
+                        <MudButton Variant="Variant.Filled" Size="Size.Small" Color="Color.Error" StartIcon="ri-close-circle-line" DropShadow="false" OnClick="@(_ => Approval(false))">Reject</MudButton>
+                        <MudButton Variant="Variant.Filled" Size="Size.Small" Color="Color.Success" StartIcon="ri-checkbox-circle-line" DropShadow="false" OnClick="@(_ => Approval(true))">Approve</MudButton>
+                    }
+                </div>
+            </div>
+
+            @if (!_MemberViewMode)
+            {
+                <div>
+                    <MudTabs @bind-ActivePanelIndex="_ActiveTabIndex" TabPanelClass="text-transform-initital text-warning" SliderColor="Color.Warning">
+                        <MudTabPanel Text="Informasi Perusahaan" />
+                        <MudTabPanel Text="Member" />
+                    </MudTabs>
+                </div>
+            }
+        </div>
+    </MudPaper>
+</Microsoft.AspNetCore.Components.Sections.SectionContent>
+
+@if (!_MemberViewMode)
+{
+    <section class="@(_ActiveTabIndex == 0 ? string.Empty : "d-none")">
+        <MudExpansionPanels Elevation="0" MultiExpansion="true" Class="mt-5">
+            <MudExpansionPanel Class="border-custom2 rounded-1" Expanded="true">
+                <TitleContent>
+                    <div class="d-flex align-center gap-2">
+                        <MudIcon Icon="ri-building-line" Color="Color.Dark" Size="Size.Small" />
+                        <MudText Class="fw-semibold" Inline="true">Informasi Perusahaan</MudText>
+                    </div>
+                </TitleContent>
+                <ChildContent>
+                    <MudDivider Class="opacity-50 mb-5" />
+
+                    <section class="relative">
+                        <MudOverlay @bind-Visible="_InformationIsLoading" LightBackground="true" Absolute="true">
+                            <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+                        </MudOverlay>
+
+                        <section class="mb-5">
+                            <div class="row">
+                                <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Nama Perusahaan</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_Info?.Name</MudText>
+                                </div>
+
+                                <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Tanggal Berdiri</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_Info?.EstDate?.ToString("dd MMMM yyyy")</MudText>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">NPWP</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_Info?.Tin</MudText>
+                                </div>
+
+                                <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Nomor Akta Pendirian</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_Info?.EstDeedNo</MudText>
+                                </div>
+
+                                <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Tanggal AKTA</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_Info?.EstDeedDate?.ToString("dd MMMM yyyy")</MudText>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Nama Notaris</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_Info?.NotaryName</MudText>
+                                </div>
+
+                                <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Nomor Surat Ijin</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_Info?.LicenseNo</MudText>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Alamat Email</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_Info?.Email</MudText>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="mb-5">
+                            <div class="mb-3">
+                                <MudText Class="fw-semibold fs-5 opacity-75">Alamat Lengkap Perusahaan</MudText>
+                                <MudDivider Class="my-2" />
+                            </div>
+
+                            <div class="row">
+                                <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Alamat Lengkap</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_AddressIdentitas?.AddressLine1</MudText>
+                                </div>
+
+                                <div class="col-lg-2 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">RT</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_AddressIdentitas?.Rt</MudText>
+                                </div>
+
+                                <div class="col-lg-2 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">RW</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_AddressIdentitas?.Rw</MudText>
+                                </div>
+
+                                <div class="col-lg-2 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Kode Pos</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_AddressIdentitas?.ZipCode</MudText>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Provinsi</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_AddressIdentitas?.Province?.Value</MudText>
+                                </div>
+
+                                <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Kota / Kotamadya</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_AddressIdentitas?.Municipal?.Value</MudText>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Kecamatan</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_AddressIdentitas?.District?.Value</MudText>
+                                </div>
+
+                                <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Kelurahan</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_AddressIdentitas?.UrbanVillage?.Value</MudText>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">No. Telephone</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_AddressIdentitas?.Phone</MudText>
+                                </div>
+
+                                <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">No. Telephone</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_AddressIdentitas?.Fax</MudText>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="mb-5">
+                            <div class="mb-3">
+                                <MudText Class="fw-semibold fs-5 opacity-75">Alamat Surat Menyurat</MudText>
+                                <MudDivider Class="my-2" />
+                            </div>
+
+                            <div class="row">
+                                <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Alamat Lengkap</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_AddressKorespondensi?.AddressLine1</MudText>
+                                </div>
+
+                                <div class="col-lg-2 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">RT</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_AddressKorespondensi?.Rt</MudText>
+                                </div>
+
+                                <div class="col-lg-2 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">RW</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_AddressKorespondensi?.Rw</MudText>
+                                </div>
+
+                                <div class="col-lg-2 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Kode Pos</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_AddressKorespondensi?.ZipCode</MudText>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Provinsi</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_AddressKorespondensi?.Province?.Value</MudText>
+                                </div>
+
+                                <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Kota / Kotamadya</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_AddressKorespondensi?.Municipal?.Value</MudText>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Kecamatan</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_AddressKorespondensi?.District?.Value</MudText>
+                                </div>
+
+                                <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Kelurahan</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_AddressKorespondensi?.UrbanVillage?.Value</MudText>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">No. Telephone</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_AddressKorespondensi?.Phone</MudText>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="mb-5">
+                            <div class="mb-3">
+                                <MudText Class="fw-semibold fs-5 opacity-75">Detail Data Perusahaan</MudText>
+                                <MudDivider Class="my-2" />
+                            </div>
+
+                            <div class="row">
+                                <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Asset Perusahaan</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_Info?.CompanyAsset?.Value</MudText>
+                                </div>
+
+                                <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Jenis Badan Usaha</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_Info?.TypeOfEntity?.Value</MudText>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                @if (_Info is not null && _Info.TypeOfEntity is not null && _Info.TypeOfEntity.Code == "999")
+                                {
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Jenis Badan Usaha Lainnya</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_Info?.TypeOfEntityOther</MudText>
+                                    </div>
+                                }
+
+                                <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                    <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Jumlah Karyawan</MudText>
+                                    <MudText Class="fw-semibold flex-1">@_Info?.ParticipantQty</MudText>
+                                </div>
+                            </div>
+                        </section>
+                    </section>
+
+                    <section>
+                        <MudTabs KeepPanelsAlive="true" TabPanelClass="text-transform-initital" PanelClass="p-5">
+                            <MudTabPanel Text="Susunan Dewan Direksi">
+                                <MudText Class="fw-semibold">Susunan Dewan Direksi</MudText>
+
+                                <div class="position-relative">
+                                    <MudDataGrid T="TableRowWrapper<GroupParticipantBodResponse>" ServerData="GetBodList"
+                                                    SortMode="SortMode.Single" ColumnResizeMode="ResizeMode.Column"
+                                                    Striped="true" Hover="true" Dense="true" Elevation="0" HeaderClass="text-muted text-transform-uppercase">
+                                        <Columns>
+                                            <PropertyColumn Property="_ => _.No" Title="No" Sortable="false" HeaderClass="w-50px" />
+                                            <PropertyColumn Property="_ => _.Data.Name" Title="Nama Direksi" />
+                                            <TemplateColumn Title="Kewarganegaraan">
+                                                <CellTemplate>
+                                                    @(context.Item.Data.Citizenship?.Value)
+                                                </CellTemplate>
+                                            </TemplateColumn>
+                                            <PropertyColumn Property="_ => _.Data.Title" Title="Jabatan" />
+                                        </Columns>
+
+                                        <NoRecordsContent>
+                                            <MudText Align="Align.Center">Data Tidak Ada!</MudText>
+                                        </NoRecordsContent>
+
+                                        <PagerContent>
+                                            <MudDataGridPager PageSizeOptions="StaticMethod.GetPageSize()" />
+                                        </PagerContent>
+                                    </MudDataGrid>
+
+                                    <MudOverlay @bind-Visible="_BodIsLoading" LightBackground="true" Absolute="true">
+                                        <MudProgressCircular Color="Color.Primary" Size="Size.Medium" Indeterminate="true" />
+                                    </MudOverlay>
+                                </div>
+                            </MudTabPanel>
+
+                            <MudTabPanel Text="Informasi Pemegang Saham">
+                                <MudText Class="fw-semibold">Informasi Pemegang Saham</MudText>
+
+                                <div class="position-relative">
+                                    <MudDataGrid T="TableRowWrapper<GroupParticipantShareholderResponse>" ServerData="GetShareholderList"
+                                                    SortMode="SortMode.Single" ColumnResizeMode="ResizeMode.Column"
+                                                    Striped="true" Hover="true" Dense="true" Elevation="0" HeaderClass="text-muted text-transform-uppercase">
+                                        <Columns>
+                                            <PropertyColumn Property="_ => _.No" Title="No" Sortable="false" HeaderClass="w-50px" />
+                                            <PropertyColumn Property="_ => _.Data.Name" Title="Nama Pemegang Saham" />
+                                            <PropertyColumn Property="_ => _.Data.SharesPct" Title="Nilai (%)" />
+                                        </Columns>
+
+                                        <NoRecordsContent>
+                                            <MudText Align="Align.Center">Data Tidak Ada!</MudText>
+                                        </NoRecordsContent>
+
+                                        <PagerContent>
+                                            <MudDataGridPager PageSizeOptions="StaticMethod.GetPageSize()" />
+                                        </PagerContent>
+                                    </MudDataGrid>
+
+                                    <MudOverlay @bind-Visible="_ShareholderIsLoading" LightBackground="true" Absolute="true">
+                                        <MudProgressCircular Color="Color.Primary" Size="Size.Medium" Indeterminate="true" />
+                                    </MudOverlay>
+                                </div>
+                            </MudTabPanel>
+
+                            @* <MudTabPanel Text="Informasi Pemilik Manfaat">
+                                <MudText Class="fw-semibold">Informasi Pemilik Manfaat</MudText>
+
+                                <div class="position-relative">
+                                    <MudDataGrid T="TableRowWrapper<GroupParticipantBeneficiaryResponse>" ServerData="GetBeneficiaryList"
+                                                    SortMode="SortMode.Single" ColumnResizeMode="ResizeMode.Column"
+                                                    Striped="true" Hover="true" Dense="true" Elevation="0" HeaderClass="text-muted text-transform-uppercase">
+                                        <Columns>
+                                            <PropertyColumn Property="_ => _.No" Title="No" Sortable="false" HeaderClass="w-50px" />
+                                            <PropertyColumn Property="_ => _.Data.Name" Title="Nama" />
+                                            <PropertyColumn Property="_ => _.Data.SharesPct" Title="Nilai (%)" />
+                                        </Columns>
+
+                                        <NoRecordsContent>
+                                            <MudText Align="Align.Center">Data Tidak Ada!</MudText>
+                                        </NoRecordsContent>
+
+                                        <PagerContent>
+                                            <MudDataGridPager PageSizeOptions="StaticMethod.GetPageSize()" />
+                                        </PagerContent>
+                                    </MudDataGrid>
+
+                                    <MudOverlay @bind-Visible="_BeneficiaryIsLoading" LightBackground="true" Absolute="true">
+                                        <MudProgressCircular Color="Color.Primary" Size="Size.Medium" Indeterminate="true" />
+                                    </MudOverlay>
+                                </div>
+                            </MudTabPanel> *@
+                        </MudTabs>
+                    </section>
+
+                    <section class="relative">
+                        <MudText Class="fw-semibold">Person In Charge (PIC) Perusahaan</MudText>
+
+                        <MudDataGrid T="TableRowWrapper<GroupParticipantPicResponse>" ServerData="GetPicList"
+                                        SortMode="SortMode.Single" ColumnResizeMode="ResizeMode.Column"
+                                        Striped="true" Hover="true" Dense="true" Elevation="0" HeaderClass="text-muted text-transform-uppercase">
+                            <Columns>
+                                <PropertyColumn Property="_ => _.No" Title="No" Sortable="false" HeaderClass="w-50px" />
+                                <PropertyColumn Property="_ => _.Data.Name" Title="Nama" />
+                                <PropertyColumn Property="_ => _.Data.Nip" Title="NIP" />
+                                <PropertyColumn Property="_ => _.Data.Title" Title="Jabatan" />
+                                <PropertyColumn Property="_ => _.Data.Phone" Title="No. Telp / HP" />
+                                <PropertyColumn Property="_ => _.Data.Email" Title="Email" />
+                            </Columns>
+
+                            <NoRecordsContent>
+                                <MudText Align="Align.Center">Data Tidak Ada!</MudText>
+                            </NoRecordsContent>
+
+                            <PagerContent>
+                                <MudDataGridPager PageSizeOptions="StaticMethod.GetPageSize()" />
+                            </PagerContent>
+                        </MudDataGrid>
+
+                        <MudOverlay @bind-Visible="_PicIsLoading" LightBackground="true" Absolute="true">
+                            <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+                        </MudOverlay>
+                    </section>
+                </ChildContent>
+            </MudExpansionPanel>
+        </MudExpansionPanels>
+    </section>
+
+    <section class="@(_ActiveTabIndex == 1 ? string.Empty : "d-none")">
+        <MudPaper Elevation="0" Class="pt-5 px-7_5 border-custom2 pb-0 mt-5">
+            <div class="d-flex align-center justify-end gap-2">
+                <MudButton Variant="Variant.Filled" Color="Color.Success" Size="Size.Small" DropShadow="false" OnClick="AddMember">Tambah Member</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Warning" Size="Size.Small" DropShadow="false" OnClick="UploadMember">Upload Member</MudButton>
+            </div>
+
+            <MudDivider Class="opacity-25 my-3" />
+
+            <div class="d-flex flex-md-row flex-column gap-4 mb-5">
+                <div class="flex-0">
+                    <MudText Typo="Typo.h6">Daftar Member</MudText>
+                    <MudText Class="text-muted">Total @_TotalDataMember Daftar Member</MudText>
+                </div>
+
+                <div class="d-flex flex-auto align-center">
+                    <MudTextField @bind-Value="_FilterMemberSearch" Class="mb-0" Placeholder="NIP, Nama Member, NPWP, No.Telp, Email" DebounceInterval="250" OnDebounceIntervalElapsed="@(_ => _MemberTable.ReloadServerData())" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable OnClearButtonClick="@(_ => _MemberTable.ReloadServerData())" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" />
+                </div>
+
+                <div class="d-flex flex-0 align-center">
+                    <MudSelect T="FilterSelect" @bind-Value="@_FilterMemberParticipantStatusSelectedItem" ToStringFunc="@(_ => _?.Value)" SelectedValuesChanged="@(_ => _MemberTable.ReloadServerData())" Class="m-0"
+                               Label="Status Peserta" Variant="Variant.Outlined" Dense="true" Margin="Margin.Dense">
+
+                        @foreach (var item in _FilterMemberParticipantStatusItems)
+                        {
+                            <MudSelectItem Value="@item" />
+                        }
+                    </MudSelect>
+                </div>
+
+                <div class="d-flex flex-0 align-center">
+                    <MudSelect T="FilterSelect" @bind-Value="@_FilterMemberStatusSelectedItem" ToStringFunc="@(_ => _?.Value)" SelectedValuesChanged="@(_ => _MemberTable.ReloadServerData())" Class="m-0"
+                               Label="Status Approval" Variant="Variant.Outlined" Dense="true" Margin="Margin.Dense">
+
+                        @foreach (var item in _FilterMemberStatusItems)
+                        {
+                            <MudSelectItem Value="@item" />
+                        }
+                    </MudSelect>
+                </div>
+
+                <div class="d-flex flex-0 align-center">
+                    <MudIconButton Icon="@Icons.Material.Filled.Refresh" Variant="Variant.Filled" Color="Color.Info" DropShadow="false" OnClick="@(_ => _MemberTable.ReloadServerData())" />
+                </div>
+            </div>
+
+            <div class="position-relative">
+                <MudDataGrid @ref="_MemberTable" T="TableRowWrapper<GroupParticipantMemberResponse>" ServerData="GetMemberList"
+                             SortMode="SortMode.Single" ColumnResizeMode="ResizeMode.Column"
+                             Striped="true" Hover="true" Dense="true" Elevation="0" HeaderClass="text-muted text-transform-uppercase">
+                    <Columns>
+                        <PropertyColumn Property="_ => _.No" Title="No" Sortable="false" />
+                        <PropertyColumn Property="_ => _.Data.Nip" Title="NIP" />
+                        <PropertyColumn Property="_ => _.Data.Name" Title="Nama" />
+                        <PropertyColumn Property="_ => _.Data.Tin" Title="No NPWP" />
+                        <PropertyColumn Property="_ => _.Data.MobilePhone" Title="No HP" />
+                        <PropertyColumn Property="_ => _.Data.Email" Title="Email" />
+                        <TemplateColumn HeaderClass="text-center" CellClass="text-center" Title="Status Peserta" Sortable="false">
+                            <CellTemplate>
+                                @((MarkupString)context.Item.Data.ParticipantStatus.ToBadgeFormat())
+                            </CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn HeaderClass="text-center" CellClass="text-center" Title="Status Approval" Sortable="false">
+                            <CellTemplate>
+                                @((MarkupString)context.Item.Data.Status.ToBadgeFormat())
+                            </CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn HeaderClass="text-center" CellClass="text-center" Title="Aksi" Sortable="false">
+                            <CellTemplate>
+                                <div class="d-flex gap-1">
+                                    <MudTooltip Text="Detail Data">
+                                        <MudIconButton Icon="@Icons.Material.Rounded.ManageSearch" Color="Color.Primary" Size="Size.Small" OnClick="@(_ => DetailMember(context.Item.Data))" />
+                                    </MudTooltip>
+                                </div>
+                            </CellTemplate>
+                        </TemplateColumn>
+                    </Columns>
+
+                    <NoRecordsContent>
+                        <MudText Align="Align.Center">Data Tidak Ada!</MudText>
+                    </NoRecordsContent>
+
+                    <PagerContent>
+                        <MudDataGridPager PageSizeOptions="StaticMethod.GetPageSize()" />
+                    </PagerContent>
+                </MudDataGrid>
+
+                <MudOverlay @bind-Visible="_MemberIsLoading" LightBackground="true" Absolute="true">
+                    <MudProgressCircular Color="Color.Primary" Size="Size.Medium" Indeterminate="true" />
+                </MudOverlay>
+            </div>
+        </MudPaper>
+    </section>
+}
+else
+{
+    @if (_UploadMode)
+    {
+        <MemberUpload CallbackSubmit="@CancelDetailMember" />
+    }
+    else
+    {
+        <Member GroupParticipantMemberId="@_MemberId" IsPic="true" CallbackSubmit="@CancelDetailMember" NeedApproval="@NeedApproval" />
+    }
+}

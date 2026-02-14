@@ -1,0 +1,54 @@
+<MudPaper Elevation="0" Class="p-7_5 border-custom mb-5 rounded-1">
+    <div>
+        <MudText Class="fw-bold font-size-21_5px">Upload Dokumen Persyaratan Pengalihan Produk</MudText>
+        <MudText Class="text-muted">Pastikan dokumen yang di upload benar</MudText>
+    </div>
+</MudPaper>
+
+<MudPaper Elevation="0" Class="p-7_5 border-custom mb-5 rounded-1">
+    @foreach (var _ in _Items)
+    {
+        <div class="row">
+            <div class="col-lg-6 col-sm-12 mb-3">
+                @if (_.IsMandatory)
+                {
+                    <SignMandatory Class="fw-semibold" Text="@($"{_.No}. {_.Title}")" />
+                }
+                else
+                {
+                    <MudText Class="fw-semibold">@($"{_.No}. {_.Title}")</MudText>
+                }
+
+                <MudText Class="text-muted" Style="margin-left: 18px !important;">@_.Description</MudText>
+            </div>
+
+            <div class="col-lg-6 col-sm-12 mb-3 position-relative d-flex align-center gap-3">
+                <MudOverlay @bind-Visible="_.IsLoading" LightBackground="true" Absolute="true">
+                    <MudProgressCircular Color="Color.Primary" Size="Size.Small" Indeterminate="true" />
+                </MudOverlay>
+
+                @if (_.IsUploaded)
+                {
+                    <div class="d-flex flex-column align-start gap-1">
+                        <MudText>@_.Filename</MudText>
+
+                        <div class="d-flex gap-1">
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.RemoveRedEye" DropShadow="false" OnClick="@(() => PreviewFile(_))">Preview</MudButton>
+                            <MudButton Variant="Variant.Filled" Color="Color.Error" StartIcon="@Icons.Material.Filled.Delete" DropShadow="false" OnClick="@(() => DeleteFile(_))">Hapus</MudButton>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <MudFileUpload T="IBrowserFile" OnFilesChanged="@((InputFileChangeEventArgs e) => UploadFile(e, _))" Accept="@_.GetAcceptType()" Class="mt-0">
+                        <ActivatorContent>
+                            <MudButton Variant="Variant.Filled" Color="Color.Surface" StartIcon="@IconsExtension.Upload2Line" DropShadow="false" Class="text-white" Style="background-color: #6C757D !important;">
+                                Upload
+                            </MudButton>
+                        </ActivatorContent>
+                    </MudFileUpload>
+                }
+            </div>
+        </div>
+    }
+</MudPaper>

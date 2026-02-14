@@ -1,0 +1,290 @@
+<MudPaper Elevation="0" Width="100%" Class="p-5 border-custom2 mb-5">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <MudText Typo="Typo.h6" Class="fw-bold mb-2">Konfirmasi Dokumen Pengalihan Produk</MudText>
+            <MudText Typo="Typo.body2" Class="text-muted mb-0">Setelah anda melakukan konfirmasi maka data tidak dapat di edit kembali dan akan masuk ke proses approval</MudText>
+        </div>
+        <div class="d-flex align-items-center">
+            <MudIcon Icon="@Icons.Material.Filled.CalendarMonth" Size="Size.Large" Color="Color.Warning" />
+            <MudText Class="ms-2 mb-0 text-warning">@(_InvestmentTransferData?.FormDate?.ToString("dd MMMM yyyy") ?? "-")</MudText>
+        </div>
+    </div>
+</MudPaper>
+
+<MudPaper Elevation="0" Width="100%" Class="p-5 border-custom2 mb-5">
+    
+    <div class="row">
+        <div class="col-lg-6 col-sm-12">
+            <table style="width: 100%; border: none; border-collapse: collapse;">
+                <tr>
+                    <td style="padding: 8px 0; border: none; vertical-align: top;">
+                        <MudText Class="text-muted" Typo="Typo.body2">Nomor Dokumen</MudText>
+                    </td>
+                    <td style="padding: 8px 0; border: none; width: 20px; vertical-align: top;">
+                        <MudText Typo="Typo.body2" Class="fw-bold text-center">:</MudText>
+                    </td>
+                    <td style="padding: 8px 0; border: none; vertical-align: top;">
+                        <MudText Typo="Typo.body2" Class="fw-bold">@(_InvestmentTransferData?.DocumentNo ?? "-")</MudText>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; border: none; vertical-align: top;">
+                        <MudText Class="text-muted" Typo="Typo.body2">Tanggal Formulir</MudText>
+                    </td>
+                    <td style="padding: 8px 0; border: none; width: 20px; vertical-align: top;">
+                        <MudText Typo="Typo.body2" Class="fw-bold text-center">:</MudText>
+                    </td>
+                    <td style="padding: 8px 0; border: none; vertical-align: top;">
+                        <MudText Typo="Typo.body2" Class="fw-bold">@(_InvestmentTransferData?.FormDate?.ToString("dd MMMM yyyy") ?? "-")</MudText>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; border: none; vertical-align: top;">
+                        <MudText Class="text-muted" Typo="Typo.body2">Produk</MudText>
+                    </td>
+                    <td style="padding: 8px 0; border: none; width: 20px; vertical-align: top;">
+                        <MudText Typo="Typo.body2" Class="fw-bold text-center">:</MudText>
+                    </td>
+                    <td style="padding: 8px 0; border: none; vertical-align: top;">
+                        <MudText Typo="Typo.body2" Class="fw-bold">@(_InvestmentTransferData?.ProductName ?? "-")</MudText>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        
+        <div class="col-lg-6 col-sm-12">
+            <table style="width: 100%; border: none; border-collapse: collapse;">
+                <tr>
+                    <td style="padding: 8px 0; border: none; vertical-align: top;">
+                        <MudText Class="text-muted" Typo="Typo.body2">Tanggal Pembayaran</MudText>
+                    </td>
+                    <td style="padding: 8px 0; border: none; width: 20px; vertical-align: top;">
+                        <MudText Typo="Typo.body2" Class="fw-bold text-center">:</MudText>
+                    </td>
+                    <td style="padding: 8px 0; border: none; vertical-align: top;">
+                        <MudText Typo="Typo.body2" Class="fw-bold">@(_InvestmentTransferData?.PaymentDate?.ToString("dd MMMM yyyy") ?? "-")</MudText>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; border: none; vertical-align: top;">
+                        <MudText Class="text-muted" Typo="Typo.body2">Status</MudText>
+                    </td>
+                    <td style="padding: 8px 0; border: none; width: 20px; vertical-align: top;">
+                        <MudText Typo="Typo.body2" Class="fw-bold text-center">:</MudText>
+                    </td>
+                    <td style="padding: 8px 0; border: none; vertical-align: top;">
+                        @if (_InvestmentTransferData != null)
+                        {
+                            @((MarkupString)_InvestmentTransferData.Status.ToBadgeFormat(null))
+                        }
+                        else
+                        {
+                            <MudText Typo="Typo.body2" Class="fw-bold">-</MudText>
+                        }
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</MudPaper>
+
+<MudPaper Elevation="0" Width="100%" Class="p-5 border-custom2 mb-5">
+    <div class="col-12">
+        <div class="d-flex justify-space-between align-center p-4 border-custom border-left-0 border-top-0 border-right-0 bg-white"
+             style="cursor: pointer;"
+             @onclick="ToggleExpandPersonalInfo">
+            <div class="d-flex align-center gap-3">
+                <MudIcon Icon="@Icons.Material.Filled.Person" Size="Size.Medium" />
+                <MudText Typo="Typo.h6" Class="mb-0">Informasi Pribadi</MudText>
+            </div>
+            <MudIcon Icon="@(IsExpandedPersonalInfo ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)" />
+        </div>
+
+        <MudCollapse Expanded="IsExpandedPersonalInfo">
+            <div class="p-4">
+                <div class="row">
+                    <div class="col-lg-6 col-sm-12">
+                        <div class="row">
+                            <div class="col-12 mb-3">
+                                <MudText Class="text-muted" Typo="Typo.body2">Nama Peserta</MudText>
+                                <MudText Typo="Typo.body1" Class="fw-bold">@(_InvestmentTransferData?.Name ?? "-")</MudText>
+                            </div>
+
+                            <div class="col-12 mb-3">
+                                <MudText Class="text-muted" Typo="Typo.body2">Tanggal Lahir</MudText>
+                                <MudText Typo="Typo.body1" Class="fw-bold">@(_InvestmentTransferData?.DateOfBirth?.ToString("dd MMMM yyyy") ?? "-")</MudText>
+                            </div>
+
+                            <div class="col-12 mb-3">
+                                <MudText Class="text-muted" Typo="Typo.body2">Agama</MudText>
+                                <MudText Typo="Typo.body1" Class="fw-bold">@(_InvestmentTransferData?.Religion.Value ?? "-")</MudText>
+                            </div>
+
+                            <div class="col-12 mb-3">
+                                <MudText Class="text-muted" Typo="Typo.body2">Nama Ibu Kandung</MudText>
+                                <MudText Typo="Typo.body1" Class="fw-bold">@(_InvestmentTransferData?.MothersMaidenName ?? "-")</MudText>
+                            </div>
+
+                            <div class="col-12 mb-3">
+                                <MudText Class="text-muted" Typo="Typo.body2">Alamat Email</MudText>
+                                <MudText Typo="Typo.body1" Class="fw-bold">@(_InvestmentTransferData?.Email ?? "-")</MudText>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6 col-sm-12">
+                        <div class="row">
+                            <div class="col-lg-6 col-sm-12 mb-3">
+                                <MudText Class="text-muted" Typo="Typo.body2">Tempat Lahir</MudText>
+                                <MudText Typo="Typo.body1" Class="fw-bold">@(_InvestmentTransferData?.PlaceOfBirth ?? "-")</MudText>
+                            </div>
+
+                            <div class="col-lg-6 col-sm-12 mb-3">
+                                <MudText Class="text-muted" Typo="Typo.body2">Provinsi Lahir</MudText>
+                                <MudText Typo="Typo.body1" Class="fw-bold">@(_InvestmentTransferData?.PlaceOfBirthProvince?.Value ?? "-")</MudText>
+                            </div>
+
+                            <div class="col-12 mb-3">
+                                <MudText Class="text-muted" Typo="Typo.body2">Jenis Kelamin</MudText>
+                                <MudText Typo="Typo.body1" Class="fw-bold">@(_InvestmentTransferData?.Gender?.Value ?? "-")</MudText>
+                            </div>
+
+                            <div class="col-12 mb-3">
+                                <MudText Class="text-muted" Typo="Typo.body2">Nomor Tanda Pengenal</MudText>
+                                <MudText Typo="Typo.body1" Class="fw-bold">@(_InvestmentTransferData?.IdCardNumber ?? "-")</MudText>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <MudDivider Class="my-4" />
+
+                <MudText Typo="Typo.h6" Class="mb-3">Alamat Lengkap (Sesuai tanda pengenal)</MudText>
+
+                <div class="row">
+                    <div class="col-lg-6 col-sm-12 mb-3">
+                        <MudText Class="text-muted" Typo="Typo.body2">Alamat lengkap</MudText>
+                        <MudText Typo="Typo.body1" Class="fw-bold">@(_InvestmentTransferData?.AddressLine1 ?? "-")</MudText>
+                        @if (!string.IsNullOrEmpty(_InvestmentTransferData?.AddressLine2))
+                        {
+                            <MudText Typo="Typo.body1" Class="fw-bold">@_InvestmentTransferData.AddressLine2</MudText>
+                        }
+                        @if (!string.IsNullOrEmpty(_InvestmentTransferData?.AddressLine3))
+                        {
+                            <MudText Typo="Typo.body1" Class="fw-bold">@_InvestmentTransferData.AddressLine3</MudText>
+                        }
+                    </div>
+
+                    <div class="col-lg-2 col-sm-12 mb-3">
+                        <MudText Class="text-muted" Typo="Typo.body2">RT</MudText>
+                        <MudText Typo="Typo.body1" Class="fw-bold">@(_InvestmentTransferData?.Rt ?? "-")</MudText>
+                    </div>
+
+                    <div class="col-lg-2 col-sm-12 mb-3">
+                        <MudText Class="text-muted" Typo="Typo.body2">RW</MudText>
+                        <MudText Typo="Typo.body1" Class="fw-bold">@(_InvestmentTransferData?.Rw ?? "-")</MudText>
+                    </div>
+
+                    <div class="col-lg-2 col-sm-12 mb-3">
+                        <MudText Class="text-muted" Typo="Typo.body2">Kode POS</MudText>
+                        <MudText Typo="Typo.body1" Class="fw-bold">@(_InvestmentTransferData?.ZipCode ?? "-")</MudText>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-3 col-sm-12 mb-3">
+                        <MudText Class="text-muted" Typo="Typo.body2">Provinsi</MudText>
+                        <MudText Typo="Typo.body1" Class="fw-bold">@(_InvestmentTransferData?.Province?.Value ?? "-")</MudText>
+                    </div>
+
+                    <div class="col-lg-3 col-sm-12 mb-3">
+                        <MudText Class="text-muted" Typo="Typo.body2">Kota Madya</MudText>
+                        <MudText Typo="Typo.body1" Class="fw-bold">@(_InvestmentTransferData?.Municipal?.Value ?? "-")</MudText>
+                    </div>
+
+                    <div class="col-lg-3 col-sm-12 mb-3">
+                        <MudText Class="text-muted" Typo="Typo.body2">Kecamatan</MudText>
+                        <MudText Typo="Typo.body1" Class="fw-bold">@(_InvestmentTransferData?.District?.Value ?? "-")</MudText>
+                    </div>
+
+                    <div class="col-lg-3 col-sm-12 mb-3">
+                        <MudText Class="text-muted" Typo="Typo.body2">Kelurahan</MudText>
+                        <MudText Typo="Typo.body1" Class="fw-bold">@(_InvestmentTransferData?.UrbanVillage?.Value ?? "-")</MudText>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-6 col-sm-12 mb-3">
+                        <MudText Class="text-muted" Typo="Typo.body2">No Handphone</MudText>
+                        <MudText Typo="Typo.body1" Class="fw-bold">@(_InvestmentTransferData?.MobilePhone ?? "-")</MudText>
+                    </div>
+                </div>
+
+                <MudDivider Class="my-4" />
+
+                <MudText Typo="Typo.h6" Class="mb-3">Basis Pengalihan Paket Investasi</MudText>
+
+                <div class="row">
+                    <div class="col-lg-6 col-sm-12 mb-3">
+                        <MudText Class="text-muted" Typo="Typo.body2">Biaya Pengalihan</MudText>
+                        <MudText Typo="Typo.body1" Class="fw-bold">Rp @(_InvestmentTransferData?.TransferFeeAmount?.ToString("N2") ?? "0.00")</MudText>
+                    </div>
+
+                    <div class="col-lg-6 col-sm-12 mb-3">
+                        <MudText Class="text-muted" Typo="Typo.body2">Basis Nilai Pengalihan</MudText>
+                        <MudText Typo="Typo.body1" Class="fw-bold">@(_InvestmentTransferData?.TransferValueBaseType ?? "-")</MudText>
+                    </div>
+                </div>
+            </div>
+        </MudCollapse>
+    </div>
+</MudPaper>
+
+<MudPaper Elevation="0" Width="100%" Class="p-5 border-custom2 mb-5">
+    <div class="col-12">
+        <div class="d-flex align-center gap-3 mb-4">
+            <MudIcon Icon="@Icons.Material.Filled.List" Size="Size.Medium" />
+            <MudText Typo="Typo.h6" Class="mb-0">List Pengalihan Paket Investasi</MudText>
+        </div>
+
+        <MudDataGrid Items="@_TransferList" 
+                     Striped="true" 
+                     Hover="true" 
+                     Dense="true" 
+                     Elevation="0" 
+                     HeaderClass="text-muted text-transform-uppercase">
+            <Columns>
+                <PropertyColumn Property="_ => _.No" Title="NO" HeaderClass="width-60px" Sortable="false" />
+                <PropertyColumn Property="_ => _.FundOut" Title="FUND KELUAR" />
+                <PropertyColumn Property="_ => _.FundIn" Title="FUND TUJUAN" />
+                <TemplateColumn Title="NOMINAL" Sortable="false">
+                    <CellTemplate>
+                        <MudText>Rp @context.Item.Nominal.ToString("N2")</MudText>
+                    </CellTemplate>
+                </TemplateColumn>
+                <PropertyColumn Property="_ => _.Unit" Title="UNIT" />
+                <PropertyColumn Property="_ => _.UnitPerusahaan" Title="UNIT PERUSAHAAN" />
+            </Columns>
+
+            <NoRecordsContent>
+                <MudText Align="Align.Center">Data Tidak Ada!</MudText>
+            </NoRecordsContent>
+        </MudDataGrid>
+
+        @if (_TransferList.Count > 0)
+        {
+            <div class="d-flex justify-space-between align-center mt-4">
+                <MudText Typo="Typo.body2" Class="text-muted">
+                    Showing @((_CurrentPage - 1) * 10 + 1) - @(Math.Min(_CurrentPage * 10, _TransferList.Count)) of @_TransferList.Count Data
+                </MudText>
+                <MudPagination Count="@((int)Math.Ceiling(_TransferList.Count / 10.0))" 
+                               Selected="@_CurrentPage" 
+                               SelectedChanged="@((int page) => { _CurrentPage = page; StateHasChanged(); })" />
+            </div>
+        }
+    </div>
+</MudPaper>
+
+<MudOverlay @bind-Visible="_IsLoading" LightBackground="true" Absolute="true">
+    <MudProgressCircular Color="Color.Primary" Size="Size.Medium" Indeterminate="true" />
+</MudOverlay>

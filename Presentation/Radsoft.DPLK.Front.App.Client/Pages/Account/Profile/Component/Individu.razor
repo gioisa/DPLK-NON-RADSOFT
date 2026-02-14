@@ -1,0 +1,755 @@
+﻿<Microsoft.AspNetCore.Components.Sections.SectionContent SectionName="Toolbar">
+    <MudPaper Elevation="0" Width="100%" Class="pt-5 pb-0 border-custom border-left-0 border-top-0 border-right-0">
+        <div class="app-container container-xxl d-flex flex-column gap-2 mb-5">
+            <div>
+                <ul class="breadcrumb breadcrumb-separator">
+                    <li class="breadcrumb-item text-muted">
+                        <a href="/" class="text-warning">Home</a>
+                    </li>
+                    <li class="breadcrumb-item text-muted">Account</li>
+                    <li class="breadcrumb-item text-muted">Profile</li>
+                </ul>
+            </div>
+
+            <div>
+                <MudText Class="fw-semibold fs-4">Kepesertaan - Mandiri</MudText>
+            </div>
+        </div>
+    </MudPaper>
+</Microsoft.AspNetCore.Components.Sections.SectionContent>
+
+<div class="row mt-5">
+    <div class="col-lg-3 col-sm-12">
+        <MudPaper Elevation="0" Class="border-custom2 p-5 mb-3">
+            <ActivityInformation ParticipantType="ParticipantType.Individu" CoreParticipantId="@_Parent._MainContent._LoggedUser.CoreParticipantId" IsPic="false" />
+
+            @if (_ChangeRequest is null)
+            {
+                @if (!_Parent.FormMode)
+                {
+                    <MudButton Variant="Variant.Filled" Size="Size.Small" Color="Color.Info" DropShadow="false" FullWidth="true" OnClick="@(_ => SetFormMode(true))">Edit Kepesertaan</MudButton>
+                }
+                else
+                {
+                    <div class="d-flex flex-column gap-2">
+                        <MudButton Variant="Variant.Filled" Size="Size.Small" Color="Color.Warning" DropShadow="false" FullWidth="true" OnClick="@Submit">Simpan</MudButton>
+                        <MudButton Variant="Variant.Filled" Size="Size.Small" Color="Color.Error" DropShadow="false" FullWidth="true" OnClick="@(_ => SetFormMode(false))">Cancel</MudButton>
+                    </div>
+                }
+            }
+        </MudPaper>
+
+        @if (_ChangeRequest is not null && _ChangeRequest.Status == StatusApproval.ProcessApprovalEdit)
+        {
+            <MudPaper Elevation="0" Class="border-custom2 p-5 mb-3">
+                <div class="mb-2">
+                    <MudText Class="fw-semibold fs-5">Data Update Activity</MudText>
+                    <MudText Class="text-muted">Your Data Update Activity Information</MudText>
+                </div>
+
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <MudIcon Icon="ri-calendar-event-line" Size="Size.Large" Class="text-muted" />
+                    <div class="">
+                        <MudText>Update Date</MudText>
+                        <MudText Class="text-muted">@_ChangeRequest?.CreatedAt.ToString("dd MMM yy, hh:mm tt")</MudText>
+                    </div>
+                </div>
+
+                <div>
+                    <MudText>Status</MudText>
+                    <div class="d-flex flex-row gap-2 align-center mb-1">
+                        <MudIcon Icon="@Icons.Material.Filled.Circle" Color="Color.Warning" Class="indicator-icon indicator-icon-warning" />
+                        <MudText Class="text-muted">Waiting Approval</MudText>
+                    </div>
+                </div>
+            </MudPaper>
+        }
+    </div>
+
+    <div class="col-lg-9 col-sm-12">
+        <MudExpansionPanels Elevation="0" MultiExpansion="true">
+            <MudExpansionPanel Class="border-custom2 rounded-1" Expanded="true">
+                <TitleContent>
+                    <div class="d-flex align-center gap-2">
+                        <MudIcon Icon="ri-user-line" Color="Color.Dark" Size="Size.Small" />
+                        <MudText Class="fw-semibold" Inline="true">Informasi Pribadi</MudText>
+                    </div>
+                </TitleContent>
+                <ChildContent>
+                    <MudDivider Class="opacity-50 mb-5" />
+
+                    <section class="relative">
+                        <MudOverlay @bind-Visible="_InformationIsLoading" LightBackground="true" Absolute="true">
+                            <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+                        </MudOverlay>
+
+                        @if (!_Parent.FormMode)
+                        {
+                            <section class="mb-5">
+                                <div class="mb-3">
+                                    <MudText Class="fw-semibold fs-5">Data Diri</MudText>
+                                    <MudText Class="text-muted">Berikut detail data diri anda</MudText>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Nama</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_Info?.Name</MudText>
+                                    </div>
+
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Nama Alias</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_Info?.NameAlias</MudText>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Tanggal Lahir</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_Info?.DateOfBirth?.ToString("dd MMMM yyyy")</MudText>
+                                    </div>
+
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Tempat Lahir</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_Info?.PlaceOfBirth</MudText>
+                                    </div>
+
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Provinsi Lahir</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_Info?.PlaceOfBirthProvince?.Value</MudText>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Agama</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_Info?.Religion?.Value</MudText>
+                                    </div>
+
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Jenis Kelamin</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_Info?.Gender?.Value</MudText>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Nama Ibu Kandung</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_Info?.MothersMaidenName</MudText>
+                                    </div>
+
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Status Perkawinan</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_Info?.MaritalStatus?.Value</MudText>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Jenis Tanda Pengenal</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_Info?.IdCardType?.Value</MudText>
+                                    </div>
+
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Nomor Tanda Pengenal</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_Info?.IdCardNumber</MudText>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section class="mb-5">
+                                <div class="mb-3">
+                                    <MudText Class="fw-semibold fs-5 opacity-75">Alamat Lengkap (sesuai dengan tanda pengenal)</MudText>
+                                    <MudDivider Class="my-2"/>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Alamat Lengkap</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_AddressIdentitas?.AddressLine1</MudText>
+                                    </div>
+
+                                    <div class="col-lg-2 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">RT</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_AddressIdentitas?.Rt</MudText>
+                                    </div>
+
+                                    <div class="col-lg-2 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">RW</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_AddressIdentitas?.Rw</MudText>
+                                    </div>
+
+                                    <div class="col-lg-2 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Kode Pos</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_AddressIdentitas?.ZipCode</MudText>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Provinsi</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_AddressIdentitas?.Province?.Value</MudText>
+                                    </div>
+
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Kota / Kotamadya</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_AddressIdentitas?.Municipal?.Value</MudText>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Kecamatan</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_AddressIdentitas?.District?.Value</MudText>
+                                    </div>
+
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Kelurahan</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_AddressIdentitas?.UrbanVillage?.Value</MudText>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">No. Handphone</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_Info?.MobilePhone</MudText>
+                                    </div>
+
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">No. Telephone</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_AddressIdentitas?.Phone</MudText>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section class="mb-5">
+                                <div class="mb-3">
+                                    <MudText Class="fw-semibold fs-5 opacity-75">Alamat Surat Menyurat</MudText>
+                                    <MudDivider Class="my-2" />
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Alamat Lengkap</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_AddressKorespondensi?.AddressLine1</MudText>
+                                    </div>
+
+                                    <div class="col-lg-2 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">RT</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_AddressKorespondensi?.Rt</MudText>
+                                    </div>
+
+                                    <div class="col-lg-2 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">RW</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_AddressKorespondensi?.Rw</MudText>
+                                    </div>
+
+                                    <div class="col-lg-2 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Kode Pos</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_AddressKorespondensi?.ZipCode</MudText>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Provinsi</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_AddressKorespondensi?.Province?.Value</MudText>
+                                    </div>
+
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Kota / Kotamadya</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_AddressKorespondensi?.Municipal?.Value</MudText>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Kecamatan</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_AddressKorespondensi?.District?.Value</MudText>
+                                    </div>
+
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Kelurahan</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_AddressKorespondensi?.UrbanVillage?.Value</MudText>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">No. Telephone</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_AddressKorespondensi?.Phone</MudText>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section class="mb-5">
+                                <div class="mb-3">
+                                    <MudText Class="fw-semibold fs-5 opacity-75">Informasi Pekerjaan</MudText>
+                                    <MudDivider Class="my-2" />
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Status Pekerjaan</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_Info?.OccupationStatus?.Value</MudText>
+                                    </div>
+
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Jenis Pekerjaan</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_Info?.Occupation?.Value</MudText>
+                                    </div>
+                                </div>
+
+                                @if (_Info is not null && (_Info.OccupationStatus.Code == "999" || _Info.Occupation.Code == "999"))
+                                {
+                                    <div class="row">
+                                        @if (_Info.OccupationStatus.Code == "999")
+                                        {
+                                            <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                                <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Status Pekerjaan Lainnya</MudText>
+                                                <MudText Class="fw-semibold flex-1">@_Info?.OccupationStatusOther</MudText>
+                                            </div>
+                                        }
+
+                                        @if (_Info.Occupation.Code == "999")
+                                        {
+                                            <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                                <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Jenis Pekerjaan Lainnya</MudText>
+                                                <MudText Class="fw-semibold flex-1">@_Info?.OccupationOther</MudText>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Alamat Email</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_Info?.Email</MudText>
+                                    </div>
+
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">NPWP</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_Info?.Tin</MudText>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Nama Perusahaan</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_Info?.CompanyName</MudText>
+                                    </div>
+
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Tanggal Masuk Kerja</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_Info?.EffectiveWorkingDate?.ToString("dd MMMM yyyy")</MudText>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Alamat Lengkap</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_AddressKantor?.AddressLine1</MudText>
+                                    </div>
+
+                                    <div class="col-lg-2 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">RT</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_AddressKantor?.Rt</MudText>
+                                    </div>
+
+                                    <div class="col-lg-2 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">RW</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_AddressKantor?.Rw</MudText>
+                                    </div>
+
+                                    <div class="col-lg-2 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Kode Pos</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_AddressKantor?.ZipCode</MudText>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Provinsi</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_AddressKantor?.Province?.Value</MudText>
+                                    </div>
+
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Kota / Kotamadya</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_AddressKantor?.Municipal?.Value</MudText>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Kecamatan</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_AddressKantor?.District?.Value</MudText>
+                                    </div>
+
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Kelurahan</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_AddressKantor?.UrbanVillage?.Value</MudText>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">No. Telephone</MudText>
+                                        <MudText Class="fw-semibold flex-1">@_AddressKantor?.Phone</MudText>
+                                    </div>
+                                </div>
+                            </section>
+                        }
+                        else
+                        {
+                            <MudForm @ref="_Form" @bind-IsValid="@_FormIsValid">
+                                <section class="mb-2">
+                                    <div class="d-flex align-center gap-2">
+                                        <MudIcon Icon="ri-contacts-book-2-line" Color="Color.Dark" Size="Size.Small" />
+                                        <MudText Class="fw-semibold" Inline="true">Data Diri</MudText>
+                                    </div>
+
+                                    <MudDivider Class="my-2"/>
+
+                                    <div class="row">
+                                        <div class="col-lg-6 col-sm-12 mb-3">
+                                            <SignMandatory Text="Agama"/>
+                                            <MasterValue ElementType="MasterValueElementType.Select" Type="MasterValueType.Religion" @bind-Value="_InfoReligionSelectedItem" />
+                                        </div>
+
+                                        <div class="col-lg-6 col-sm-12 mb-3">
+                                            <SignMandatory Text="Status Perkawinan" />
+                                            <MasterValue ElementType="MasterValueElementType.Radio" Type="MasterValueType.MaritalStatus" @bind-Value="_InfoMaritalStatusSelectedItem" />
+                                        </div>
+                                    </div>
+                                </section>
+
+                                <section>
+                                    <div class="d-flex align-center gap-2">
+                                        <MudIcon Icon="ri-contacts-book-2-line" Color="Color.Dark" Size="Size.Small" />
+                                        <MudText Class="fw-semibold" Inline="true">Alamat Lengkap (sesuai tanda pengenal)</MudText>
+                                    </div>
+
+                                    <MudDivider Class="my-2" />
+
+                                    <div class="row">
+                                        <div class="col-lg-6 col-sm-12 mb-3">
+                                            <SignMandatory Text="Alamat Lengkap" />
+                                            <MudTextField @bind-Value="_AddressIdentitasRequest.AddressLine1" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Counter="200" MaxLength="200" Clearable />
+                                        </div>
+
+                                        <div class="col-lg-2 col-sm-12 mb-3 d-flex align-end">
+                                            <MudTextField @bind-Value="_AddressIdentitasRequest.Rt" Placeholder="RT" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Mask="@(new RegexMask(@"^\d{0,3}$"))" Counter="3" MaxLength="3" Clearable />
+                                        </div>
+
+                                        <div class="col-lg-2 col-sm-12 mb-3 d-flex align-end">
+                                            <MudTextField @bind-Value="_AddressIdentitasRequest.Rw" Placeholder="RW" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Mask="@(new RegexMask(@"^\d{0,3}$"))" Counter="3" MaxLength="3" Clearable />
+                                        </div>
+
+                                        <div class="col-lg-2 col-sm-12 mb-3 d-flex align-end">
+                                            <MudTextField @bind-Value="_AddressIdentitasRequest.ZipCode" Placeholder="Kode POS" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Mask="@(new RegexMask(@"^\d{0,10}$"))" Counter="10" MaxLength="10" Clearable />
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-lg-3 col-sm-12 mb-3">
+                                            <SignMandatory Text="Provinsi" />
+                                            <MasterValue @ref="_AddressIdentitasProvinceElement" Type="MasterValueType.Province" ElementType="MasterValueElementType.AutoComplete" @bind-Value="_AddressIdentitasProvinceSelectedItem" OnClearButtonClick="@(_ => RegionClear(1, 1))" />
+                                        </div>
+
+                                        <div class="col-lg-3 col-sm-12 mb-3">
+                                            <SignMandatory Text="Kota / Kotamadya" />
+                                            <MasterValue @ref="_AddressIdentitasCityElement" Type="MasterValueType.Municipal" ElementType="MasterValueElementType.AutoComplete" @bind-Value="_AddressIdentitasCitySelectedItem" ParentId="@(_AddressIdentitasProvinceSelectedItem?.CoreId ?? null)" Disabled="@(_AddressIdentitasProvinceSelectedItem == null)" OnClearButtonClick="@(_ => RegionClear(2, 1))" />
+                                        </div>
+
+                                        <div class="col-lg-3 col-sm-12 mb-3">
+                                            <SignMandatory Text="Kecamatan" />
+                                            <MasterValue @ref="_AddressIdentitasDistrictElement" Type="MasterValueType.District" ElementType="MasterValueElementType.AutoComplete" @bind-Value="_AddressIdentitasDistrictSelectedItem" ParentId="@(_AddressIdentitasCitySelectedItem?.CoreId ?? null)" Disabled="@(_AddressIdentitasCitySelectedItem == null)" OnClearButtonClick="@(_ => RegionClear(3, 1))" />
+                                        </div>
+
+                                        <div class="col-lg-3 col-sm-12 mb-3">
+                                            <SignMandatory Text="Kelurahan" />
+                                            <MasterValue @ref="_AddressIdentitasVillageElement" Type="MasterValueType.UrbanVillage" ElementType="MasterValueElementType.AutoComplete" @bind-Value="_AddressIdentitasVillageSelectedItem" ParentId="@(_AddressIdentitasDistrictSelectedItem?.CoreId ?? null)" Disabled="@(_AddressIdentitasDistrictSelectedItem == null)" />
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-lg-6 col-sm-12 mb-3">
+                                            <SignMandatory Text="No Handphone" />
+                                            <MudTextField @bind-Value="_InfoRequest.MobilePhone" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Validation="@(new Func<string, string>(ValidatePhoneNumber))" Mask="@(MaskPhoneNumber())" Counter="14" MaxLength="14" Clearable />
+                                        </div>
+
+                                        <div class="col-lg-6 col-sm-12 mb-3">
+                                            <MudText>Telp Rumah</MudText>
+                                            <MudTextField @bind-Value="_AddressIdentitasRequest.Phone" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Mask="@(MaskNomor())" Counter="20" MaxLength="20" Clearable />
+                                        </div>
+                                    </div>
+                                </section>
+
+                                <section>
+                                    <div class="d-flex flex-md-row flex-column gap-4 justify-space-between">
+                                        <div class="d-flex align-center gap-2">
+                                            <MudIcon Icon="ri-contacts-book-2-line" Color="Color.Dark" Size="Size.Small" />
+                                            <MudText Class="fw-semibold" Inline="true">Alamat Surat Menyurat</MudText>
+                                        </div>
+
+                                        <div class="d-flex align-center">
+                                            <MudButton Variant="Variant.Filled" Size="Size.Small" Color="Color.Info" DropShadow="false" OnClick="@AddressIdentitasCopyToAddressKorespondensi">Alamat Surat Menyurat sama dengan Alamat Identitas</MudButton>
+                                        </div>
+                                    </div>
+
+                                    <MudDivider Class="my-2" />
+
+                                    <div class="row">
+                                        <div class="col-lg-6 col-sm-12 mb-3">
+                                            <SignMandatory Text="Alamat Lengkap" />
+                                            <MudTextField @bind-Value="_AddressKorespondensiRequest.AddressLine1" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Counter="200" MaxLength="200" Clearable />
+                                        </div>
+
+                                        <div class="col-lg-2 col-sm-12 mb-3 d-flex align-end">
+                                            <MudTextField @bind-Value="_AddressKorespondensiRequest.Rt" Placeholder="RT" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Mask="@(new RegexMask(@"^\d{0,3}$"))" Counter="3" MaxLength="3" Clearable />
+                                        </div>
+
+                                        <div class="col-lg-2 col-sm-12 mb-3 d-flex align-end">
+                                            <MudTextField @bind-Value="_AddressKorespondensiRequest.Rw" Placeholder="RW" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Mask="@(new RegexMask(@"^\d{0,3}$"))" Counter="3" MaxLength="3" Clearable />
+                                        </div>
+
+                                        <div class="col-lg-2 col-sm-12 mb-3 d-flex align-end">
+                                            <MudTextField @bind-Value="_AddressKorespondensiRequest.ZipCode" Placeholder="Kode POS" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Mask="@(new RegexMask(@"^\d{0,10}$"))" Counter="10" MaxLength="10" Clearable />
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-lg-3 col-sm-12 mb-3">
+                                            <SignMandatory Text="Provinsi" />
+                                            <MasterValue @ref="_AddressKorespondensiProvinceElement" Type="MasterValueType.Province" ElementType="MasterValueElementType.AutoComplete" @bind-Value="_AddressKorespondensiProvinceSelectedItem" OnClearButtonClick="@(_ => RegionClear(1, 3))" />
+                                        </div>
+
+                                        <div class="col-lg-3 col-sm-12 mb-3">
+                                            <SignMandatory Text="Kota / Kotamadya" />
+                                            <MasterValue @ref="_AddressKorespondensiCityElement" Type="MasterValueType.Municipal" ElementType="MasterValueElementType.AutoComplete" @bind-Value="_AddressKorespondensiCitySelectedItem" ParentId="@(_AddressKorespondensiProvinceSelectedItem?.CoreId ?? null)" Disabled="@(_AddressKorespondensiProvinceSelectedItem == null)" OnClearButtonClick="@(_ => RegionClear(2, 3))" />
+                                        </div>
+
+                                        <div class="col-lg-3 col-sm-12 mb-3">
+                                            <SignMandatory Text="Kecamatan" />
+                                            <MasterValue @ref="_AddressKorespondensiDistrictElement" Type="MasterValueType.District" ElementType="MasterValueElementType.AutoComplete" @bind-Value="_AddressKorespondensiDistrictSelectedItem" ParentId="@(_AddressKorespondensiCitySelectedItem?.CoreId ?? null)" Disabled="@(_AddressKorespondensiCitySelectedItem == null)" OnClearButtonClick="@(_ => RegionClear(3, 3))" />
+                                        </div>
+
+                                        <div class="col-lg-3 col-sm-12 mb-3">
+                                            <SignMandatory Text="Kelurahan" />
+                                            <MasterValue @ref="_AddressKorespondensiVillageElement" Type="MasterValueType.UrbanVillage" ElementType="MasterValueElementType.AutoComplete" @bind-Value="_AddressKorespondensiVillageSelectedItem" ParentId="@(_AddressKorespondensiDistrictSelectedItem?.CoreId ?? null)" Disabled="@(_AddressKorespondensiDistrictSelectedItem == null)" />
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-lg-6 col-sm-12 mb-3">
+                                            <MudText>Telp Rumah</MudText>
+                                            <MudTextField @bind-Value="_AddressKorespondensiRequest.Phone" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Counter="20" MaxLength="20" Clearable />
+                                        </div>
+                                    </div>
+                                </section>
+
+                                <section>
+                                    <div class="d-flex align-center gap-2">
+                                        <MudIcon Icon="ri-building-4-line" Color="Color.Dark" Size="Size.Small" />
+                                        <MudText Class="fw-semibold" Inline="true">Informasi Pekerjaan</MudText>
+                                    </div>
+
+                                    <MudDivider Class="my-2" />
+
+                                    <div class="row">
+                                        <div class="col-lg-6 col-sm-12 mb-3">
+                                            <SignMandatory Text="Status Pekerjaan" />
+                                            <MasterValue Type="MasterValueType.OccupationStatus" ElementType="MasterValueElementType.Select" @bind-Value="_InfoOccupationStatusSelectedItem" />
+                                        </div>
+
+                                        @if (_InfoOccupationStatusSelectedItem != null && _InfoOccupationStatusSelectedItem.Code == "999")
+                                        {
+                                            <div class="col-lg-6 col-sm-12 mb-3">
+                                                <SignMandatory Text="Status Pekerjaan Lainnya" />
+                                                <MudTextField @bind-Value="_InfoRequest.OccupationStatusOther" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Placeholder="Sebutkan Lainnya" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Counter="100" MaxLength="100" Clearable />
+                                            </div>
+                                        }
+
+                                        <div class="col-lg-6 col-sm-12 mb-3">
+                                            <SignMandatory Text="Jenis Pekerjaan" />
+                                            <MasterValue Type="MasterValueType.Occupation" ElementType="MasterValueElementType.Select" @bind-Value="_InfoOccupationSelectedItem" />
+                                        </div>
+
+                                        @if (_InfoOccupationSelectedItem != null && _InfoOccupationSelectedItem.Code == "999")
+                                        {
+                                            <div class="col-lg-6 col-sm-12 mb-3">
+                                                <SignMandatory Text="Jenis Pekerjaan Lainnya" />
+                                                <MudTextField @bind-Value="_InfoRequest.OccupationOther" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Placeholder="Sebutkan Lainnya" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Counter="100" MaxLength="100" Clearable />
+                                            </div>
+                                        }
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-lg-6 col-sm-12 mb-3">
+                                            <SignMandatory Text="NPWP" />
+                                            <MudTextField @bind-Value="_InfoRequest.Tin" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Mask="@(MaskNomor())" Counter="24" MaxLength="24" Clearable />
+                                        </div>
+
+                                        <div class="col-lg-6 col-sm-12 mb-3">
+                                            <SignMandatory Text="Nama Perusahaan" />
+                                            <MudTextField @bind-Value="_InfoRequest.CompanyName" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Counter="100" MaxLength="100" Clearable />
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-lg-6 col-sm-12 mb-3">
+                                            <SignMandatory Text="Tanggal Masuk Perusahaan" />
+                                            <MudDatePicker @bind-Date="_InfoRequest.EffectiveWorkingDate" Variant="Variant.Outlined" PickerVariant="PickerVariant.Dialog" Margin="Margin.Dense" DateFormat="dd MMMM yyyy" Placeholder="Select Date" MaxDate="@(DateTime.Now)" Required="true" RequiredError="This Field is required!" />
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-lg-6 col-sm-12 mb-3">
+                                            <SignMandatory Text="Alamat Perusahaan" />
+                                            <MudTextField @bind-Value="_AddressKantorRequest.AddressLine1" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Counter="200" MaxLength="200" Clearable />
+                                        </div>
+
+                                        <div class="col-lg-2 col-sm-12 mb-3 d-flex align-end">
+                                            <MudTextField @bind-Value="_AddressKantorRequest.Rt" Placeholder="RT" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Mask="@(new RegexMask(@"^\d{0,3}$"))" Counter="3" MaxLength="3" Clearable />
+                                        </div>
+
+                                        <div class="col-lg-2 col-sm-12 mb-3 d-flex align-end">
+                                            <MudTextField @bind-Value="_AddressKantorRequest.Rw" Placeholder="RW" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Mask="@(new RegexMask(@"^\d{0,3}$"))" Counter="3" MaxLength="3" Clearable />
+                                        </div>
+
+                                        <div class="col-lg-2 col-sm-12 mb-3 d-flex align-end">
+                                            <MudTextField @bind-Value="_AddressKantorRequest.ZipCode" Placeholder="Kode POS" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Mask="@(new RegexMask(@"^\d{0,10}$"))" Counter="10" MaxLength="10" Clearable />
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-lg-3 col-sm-12 mb-3">
+                                            <SignMandatory Text="Provinsi" />
+                                            <MasterValue @ref="_AddressKantorProvinceElement" Type="MasterValueType.Province" ElementType="MasterValueElementType.AutoComplete" @bind-Value="_AddressKantorProvinceSelectedItem" OnClearButtonClick="@(_ => RegionClear(1, 2))" />
+                                        </div>
+
+                                        <div class="col-lg-3 col-sm-12 mb-3">
+                                            <SignMandatory Text="Kota / Kotamadya" />
+                                            <MasterValue @ref="_AddressKantorCityElement" Type="MasterValueType.Municipal" ElementType="MasterValueElementType.AutoComplete" @bind-Value="_AddressKantorCitySelectedItem" ParentId="@(_AddressKantorProvinceSelectedItem?.CoreId ?? null)" Disabled="@(_AddressKantorProvinceSelectedItem == null)" OnClearButtonClick="@(_ => RegionClear(2, 2))" />
+                                        </div>
+
+                                        <div class="col-lg-3 col-sm-12 mb-3">
+                                            <SignMandatory Text="Kecamatan" />
+                                            <MasterValue @ref="_AddressKantorDistrictElement" Type="MasterValueType.District" ElementType="MasterValueElementType.AutoComplete" @bind-Value="_AddressKantorDistrictSelectedItem" ParentId="@(_AddressKantorCitySelectedItem?.CoreId ?? null)" Disabled="@(_AddressKantorCitySelectedItem == null)" OnClearButtonClick="@(_ => RegionClear(3, 2))" />
+                                        </div>
+
+                                        <div class="col-lg-3 col-sm-12 mb-3">
+                                            <SignMandatory Text="Kelurahan" />
+                                            <MasterValue @ref="_AddressKantorVillageElement" Type="MasterValueType.UrbanVillage" ElementType="MasterValueElementType.AutoComplete" @bind-Value="_AddressKantorVillageSelectedItem" ParentId="@(_AddressKantorDistrictSelectedItem?.CoreId ?? null)" Disabled="@(_AddressKantorDistrictSelectedItem == null)" />
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-lg-6 col-sm-12 mb-3">
+                                            <SignMandatory Text="Telp Perusahaan" />
+                                            <MudTextField @bind-Value="_AddressKantorRequest.Phone" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="20" MaxLength="20" Clearable />
+                                        </div>
+                                    </div>
+                                </section>
+                            </MudForm>
+                        }
+                    </section>
+                </ChildContent>
+            </MudExpansionPanel>
+
+            <MudExpansionPanel Class="border-custom2 rounded-1" Expanded="true">
+                <TitleContent>
+                    <div class="d-flex align-center gap-2">
+                        <MudIcon Icon="ri-file-copy-2-line" Color="Color.Dark" Size="Size.Small" />
+                        <MudText Class="fw-semibold" Inline="true">Dokumen Kelengkapan Pendaftaran DPLK</MudText>
+                    </div>
+                </TitleContent>
+                <ChildContent>
+                    <MudDivider Class="opacity-50 mb-5" />
+
+                    <section class="relative">
+                        <MudOverlay @bind-Visible="_FilesIsLoading" LightBackground="true" Absolute="true">
+                            <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+                        </MudOverlay>
+
+                        @foreach (var a in _Files)
+                        {
+                            <div class="row">
+                                <div class="col-lg-6 col-sm-12 mb-2">
+                                    <MudText Class="fw-semibold">@($"{a.No}. {a.Title}")</MudText>
+                                    <MudText Class="text-muted" Style="margin-left: 16px !important;">@a.Description</MudText>
+                                </div>
+
+                                <div class="col-lg-6 col-sm-12 mb-2">
+                                    @if (_Parent.FormMode)
+                                    {
+                                        <MudFileUpload T="IReadOnlyList<IBrowserFile>" OnFilesChanged="@(evt => UploadFileChanged(evt, a))" Accept="@a.GetAcceptType()" Class="mt-3 mb-2" AppendMultipleFiles>
+                                            <ActivatorContent>
+                                                <MudButton Variant="Variant.Filled" Color="Color.Surface" Size="Size.Small" StartIcon="ri-upload-2-line" DropShadow="false" Class="text-white" Style="background-color: #6C757D !important;">
+                                                    Upload
+                                                </MudButton>
+                                            </ActivatorContent>
+                                        </MudFileUpload>
+                                    }
+
+                                    @if (a.Items.Count > 0)
+                                    {
+                                        <MudPaper Elevation="0" Outlined="true" Class="p-3 d-flex flex-column gap-2 ">
+                                            @foreach (var b in a.Items)
+                                            {
+                                                <div class="position-relative d-flex gap-2">
+                                                    <MudOverlay @bind-Visible="b.IsLoading" LightBackground="true" Absolute="true">
+                                                        <MudProgressCircular Color="Color.Primary" Size="Size.Small" Indeterminate="true" />
+                                                    </MudOverlay>
+
+                                                    <MudIcon Icon="ri-file-line" Color="@(IconColor(b))" />
+
+                                                    <div class="d-flex align-center gap-2">
+                                                        <MudTooltip Text="@b.Filename" Arrow="true">
+                                                            <MudText Class="@($"text-truncate {TextClasses(b)}")">
+                                                                @b.Filename
+                                                            </MudText>
+                                                        </MudTooltip>
+
+                                                        <div class="">
+                                                            <MudTooltip Text="Preview">
+                                                                <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Size="Size.Small" Color="Color.Primary" OnClick="@(_ => PreviewFile(b))" />
+                                                            </MudTooltip>
+
+                                                            @if (_Parent.FormMode)
+                                                            {
+                                                                @if (!_FileDeleted.Contains(b.Id))
+                                                                {
+                                                                    <MudTooltip Text="Delete">
+                                                                        <MudIconButton Icon="@Icons.Material.Filled.Cancel" Size="Size.Small" Color="Color.Error" OnClick="@(___ => DeleteFile(a.Kode, b))" />
+                                                                    </MudTooltip>
+                                                                }
+
+                                                                @if (b.Id != Guid.Empty && _FileDeleted.Contains(b.Id))
+                                                                {
+                                                                    <MudTooltip Text="Cancel Delete">
+                                                                        <MudIconButton Icon="ri-arrow-go-back-line" Size="Size.Small" Color="Color.Info" OnClick="@(_ => _FileDeleted.Remove(b.Id))" />
+                                                                    </MudTooltip>
+                                                                }
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            }
+
+                                        </MudPaper>
+                                    }
+                                </div>
+                            </div>
+
+                            if (_Files.Last().No != a.No)
+                            {
+                                <MudDivider Class="my-3 opacity-50" />
+                            }
+                        }
+                    </section>
+                </ChildContent>
+            </MudExpansionPanel>
+        </MudExpansionPanels>
+    </div>
+</div>

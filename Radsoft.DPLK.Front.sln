@@ -1,0 +1,69 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Radsoft.DPLK.Front.Core", "Radsoft.DPLK.Front.Core\Radsoft.DPLK.Front.Core.csproj", "{CF6B02ED-C4D0-4AE4-BC8D-FEA404BA41AD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Radsoft.DPLK.Front.Data", "Radsoft.DPLK.Front.Data\Radsoft.DPLK.Front.Data.csproj", "{F4E8291E-276A-46B4-86BE-E5A5EF90FEAB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Radsoft.DPLK.Front.Shared", "Radsoft.DPLK.Front.Shared\Radsoft.DPLK.Front.Shared.csproj", "{49BB11A9-94D6-41B0-965D-B03CC2FCBFA1}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Presentation", "Presentation", "{4CEC0213-1C63-41A1-8C6E-132FA8855CB6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Radsoft.DPLK.Front.API", "Presentation\Radsoft.DPLK.Front.API\Radsoft.DPLK.Front.API.csproj", "{DDEBA186-1F45-4A2B-9658-8FB263CC5921}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Radsoft.DPLK.Front.App", "Presentation\Radsoft.DPLK.Front.App\Radsoft.DPLK.Front.App.csproj", "{155C0591-5FCA-47BF-887A-8AA09113C386}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Radsoft.DPLK.Front.App.Client", "Presentation\Radsoft.DPLK.Front.App.Client\Radsoft.DPLK.Front.App.Client.csproj", "{E6343AAA-BDC7-4271-A32E-BCF6B9C4E84D}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{3BC90C0B-ABFB-4D7B-B184-FFBBE8B44519}"
+	ProjectSection(SolutionItems) = preProject
+		.editorconfig = .editorconfig
+		LICENSE = LICENSE
+		README.md = README.md
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{CF6B02ED-C4D0-4AE4-BC8D-FEA404BA41AD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CF6B02ED-C4D0-4AE4-BC8D-FEA404BA41AD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CF6B02ED-C4D0-4AE4-BC8D-FEA404BA41AD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CF6B02ED-C4D0-4AE4-BC8D-FEA404BA41AD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F4E8291E-276A-46B4-86BE-E5A5EF90FEAB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F4E8291E-276A-46B4-86BE-E5A5EF90FEAB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F4E8291E-276A-46B4-86BE-E5A5EF90FEAB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F4E8291E-276A-46B4-86BE-E5A5EF90FEAB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{49BB11A9-94D6-41B0-965D-B03CC2FCBFA1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{49BB11A9-94D6-41B0-965D-B03CC2FCBFA1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{49BB11A9-94D6-41B0-965D-B03CC2FCBFA1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{49BB11A9-94D6-41B0-965D-B03CC2FCBFA1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DDEBA186-1F45-4A2B-9658-8FB263CC5921}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DDEBA186-1F45-4A2B-9658-8FB263CC5921}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DDEBA186-1F45-4A2B-9658-8FB263CC5921}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DDEBA186-1F45-4A2B-9658-8FB263CC5921}.Release|Any CPU.Build.0 = Release|Any CPU
+		{155C0591-5FCA-47BF-887A-8AA09113C386}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{155C0591-5FCA-47BF-887A-8AA09113C386}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{155C0591-5FCA-47BF-887A-8AA09113C386}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{155C0591-5FCA-47BF-887A-8AA09113C386}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E6343AAA-BDC7-4271-A32E-BCF6B9C4E84D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E6343AAA-BDC7-4271-A32E-BCF6B9C4E84D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E6343AAA-BDC7-4271-A32E-BCF6B9C4E84D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E6343AAA-BDC7-4271-A32E-BCF6B9C4E84D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{DDEBA186-1F45-4A2B-9658-8FB263CC5921} = {4CEC0213-1C63-41A1-8C6E-132FA8855CB6}
+		{155C0591-5FCA-47BF-887A-8AA09113C386} = {4CEC0213-1C63-41A1-8C6E-132FA8855CB6}
+		{E6343AAA-BDC7-4271-A32E-BCF6B9C4E84D} = {4CEC0213-1C63-41A1-8C6E-132FA8855CB6}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {13EA4192-EB2E-4441-9F2E-B05A4BEAAE7F}
+	EndGlobalSection
+EndGlobal

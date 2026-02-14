@@ -1,0 +1,39 @@
+﻿<MudDialog Class="mud-dialog-custom">
+    <DialogContent>
+        <MudOverlay @bind-Visible="_DialogIsLoading" LightBackground="true">
+            <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+        </MudOverlay>
+
+        <MudForm @ref="_Form" @bind-IsValid="@_FormIsValid">
+            <div class="mb-3">
+                <SignMandatory Text="Nomor Rekening Bank" />
+                <MudTextField @bind-Value="_RequestData.AccountNumber" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Mask="@(MaskNomor())" Counter="24" MaxLength="24" Clearable />
+            </div>
+
+            <div class="mb-3">
+                <SignMandatory Text="Nama Pemilik Rekening" />
+                <MudTextField @bind-Value="_RequestData.AccountName" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Counter="200" MaxLength="200" Clearable />
+            </div>
+
+            <div class="row">
+                <div class="col-lg-6 col-sm-12 mb-3">
+                    <SignMandatory Text="Nama Bank" />
+                    <Bank @ref="_BankElement" @bind-Value="_BankSelectedItem" />
+                </div>
+
+                <div class="col-lg-6 col-sm-12 mb-3">
+                    <SignMandatory Text="Cabang" />
+                    <BankBranch @ref="_BankBranchElement" @bind-Value="_BankBranchSelectedItem" BankId="@(_BankSelectedItem?.CoreBankId ?? 0)" Disabled="@(_BankSelectedItem == null)" />
+                </div>
+            </div>
+        </MudForm>
+    </DialogContent>
+
+    <DialogActions>
+        @if (!_DialogIsLoading)
+        {
+            <MudButton StartIcon="@Icons.Material.Filled.Cancel" Variant="Variant.Filled" Color="Color.Error" Size="Size.Small" DropShadow="false" OnClick="@(_ => _MudDialog.Cancel())">Cancel</MudButton>
+            <MudButton StartIcon="@Icons.Material.Filled.Save" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" DropShadow="false" OnClick="Save">Save</MudButton>
+        }
+    </DialogActions>
+</MudDialog>

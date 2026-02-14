@@ -1,0 +1,21 @@
+﻿@page "/MappingFund"
+<Microsoft.AspNetCore.Components.Sections.SectionContent SectionName="Toolbar">
+    <MudPaper Elevation="0" Width="100%" Class="pt-5 pb-3 border-custom border-left-0 border-top-0 border-right-0">
+        <div class="app-container container-xxl d-flex flex-column gap-5">
+            <div class="d-flex flex-md-row flex-column justify-space-between align-items-center">
+                <div>
+                    <MudText Class="fw-semibold"><span class="text-primary">Home</span><span class="text-muted"> / Penetapan Arahan Investasi</span></MudText>
+                </div>
+            </div>
+            <div>
+                <MudText Typo="Typo.h6">Penetapan Arah Investasi -  @_ActiveTabName</MudText>
+            </div>
+        </div>
+    </MudPaper>
+</Microsoft.AspNetCore.Components.Sections.SectionContent>
+
+<Microsoft.AspNetCore.Components.Sections.SectionContent SectionName="PageTitle">
+    <div></div>
+</Microsoft.AspNetCore.Components.Sections.SectionContent>
+
+@MappingComponent

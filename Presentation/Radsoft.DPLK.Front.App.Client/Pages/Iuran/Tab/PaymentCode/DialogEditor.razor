@@ -1,0 +1,39 @@
+﻿<MudDialog Class="mud-dialog-custom">
+    <DialogContent>
+        <MudOverlay @bind-Visible="_DialogIsLoading" LightBackground="true">
+            <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+        </MudOverlay>
+
+        <MudForm @ref="_Form" @bind-IsValid="@_FormIsValid" Class="position-relative">
+            @if (DataEdit is not null)
+            {
+                <div class="row">
+                    <div class="col-lg-6 col-sm-12 mb-3">
+                        <SignMandatory Text="Kode Pembayaran" />
+                        <MudTextField Value="@_PaymentCode" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="true" />
+                    </div>
+                </div>
+            }
+
+            <div class="row">
+                <div class="col-lg-6 col-sm-12 mb-3">
+                    <SignMandatory Text="Tanggal Kadaluwarsa Kode Pembayaran"/>
+                    <MudTextField Value="@($"{_RequestData.StartDate:yyyy-MM-dd} - {_RequestData.EndDate:yyyy-MM-dd}")" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="true"/>
+                </div>
+
+                <div class="col-lg-6 col-sm-12 mb-3">
+                    <SignMandatory Text="Total Gross Amount" />
+                    <MudNumericField @bind-Value="_RequestData.TotalGrossAmount" Variant="Variant.Outlined" Margin="Margin.Dense" Format="N0" Immediate="true" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Adornment="Adornment.Start" AdornmentText="Rp" />
+                </div>
+            </div>
+        </MudForm>
+    </DialogContent>
+
+    <DialogActions>
+        @if (!_DialogIsLoading)
+        {
+            <MudButton StartIcon="@Icons.Material.Filled.Save" Variant="Variant.Filled" Color="Color.Warning" Size="Size.Small" OnClick="@(_ => Save(true))" DropShadow="false">Simpan Sebagai Draft</MudButton>
+            <MudButton StartIcon="@Icons.Material.Filled.Save" Variant="Variant.Filled" Color="Color.Warning" Size="Size.Small" OnClick="@(_ => Save(false))" DropShadow="false">Submit dan Generate Kode Pembayaran</MudButton>
+        }
+    </DialogActions>
+</MudDialog>

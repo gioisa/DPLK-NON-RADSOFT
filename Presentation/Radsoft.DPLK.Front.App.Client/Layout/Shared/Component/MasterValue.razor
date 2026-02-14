@@ -1,0 +1,108 @@
+﻿<div class="position-relative @(WrapperClass)">
+    @if (ElementType != MasterValueElementType.Radio)
+    {
+        <MudOverlay @bind-Visible="_IsLoading" LightBackground="true" Absolute="true">
+            <MudProgressCircular Color="Color.Primary" Size="Size.Small" Indeterminate="true" />
+        </MudOverlay>
+    }
+
+    @switch (ElementType)
+    {
+        case MasterValueElementType.Select:
+            <MudSelect T="MasterValueReferenceModel" @ref="_SelectElement"
+                       Variant="Variant.Outlined"
+                       Dense="true"
+                       Margin="Margin.Dense"
+                       Label="@Label"
+                       Placeholder="@(Placeholder ?? "Please Select Data")"
+                       Class="@Class"
+                       Value="@_SelectedItem"
+                       ValueChanged="@ElementValueChanged"
+                       Required="@Required"
+                       RequiredError="This is required!"
+                       OnlyValidateIfDirty="true"
+                       Clearable="@Clearable"
+                       Disabled="@Disabled"
+                       ToStringFunc="@(_ => _?.Value)"
+                       PopoverClass="mud-elevation-1">
+                @foreach (var item in _Items)
+                {
+                    <MudSelectItem Value="@item" />
+                }
+            </MudSelect>
+            break;
+
+        case MasterValueElementType.Radio:
+            @if (!string.IsNullOrEmpty(Label))
+            {
+                @if (Required)
+                {
+                    <SignMandatory Text="@Label" />
+                }
+                else
+                {
+                    <MudText>@Label</MudText>
+                }
+            }
+
+            @if (_IsLoading)
+            {
+                <div class="d-flex gap-3">
+                    <div class="d-flex gap-1">
+                        <MudSkeleton SkeletonType="SkeletonType.Circle" Width="15px" Height="15px" />
+                        <MudSkeleton SkeletonType="SkeletonType.Rectangle" Width="100px" Height="15px" />
+                    </div>
+
+                    <div class="d-flex gap-1">
+                        <MudSkeleton SkeletonType="SkeletonType.Circle" Width="15px" Height="15px" />
+                        <MudSkeleton SkeletonType="SkeletonType.Rectangle" Width="100px" Height="15px" />
+                    </div>
+                </div>
+            }
+            
+            <MudRadioGroup T="MasterValueReferenceModel" @ref="_RadioElement"
+                           Class="@Class"
+                           Value="@_SelectedItem"
+                           ValueChanged="@ElementValueChanged"
+                           Required="@Required"
+                           RequiredError="This is required!"
+                           Disabled="@Disabled"
+                           InputClass="gap-3">
+                @foreach (var item in _Items)
+                {
+                    <MudRadio T="MasterValueReferenceModel" Value="@item" Size="Size.Small" Color="Color.Primary" Dense="true">@item.Value</MudRadio>
+                }
+            </MudRadioGroup>
+            break;
+
+        case MasterValueElementType.AutoComplete:
+            <MudAutocomplete T="MasterValueReferenceModel" @ref="_AutoCompleteElement"
+                             Variant="Variant.Outlined"
+                             Dense="true"
+                             Margin="Margin.Dense"
+                             Label="@Label"
+                             Placeholder="@(Placeholder ?? "Please Select or Search Data")"
+                             Class="@Class"
+                             Value="@_SelectedItem"
+                             ValueChanged="@ElementValueChanged"
+                             Required="@Required"
+                             RequiredError="This is required!"
+                             OnlyValidateIfDirty="true"
+                             Clearable="@Clearable"
+                             Disabled="@Disabled"
+                             ResetValueOnEmptyText="true"
+                             ShowProgressIndicator="true"
+                             MaxItems="@Length"
+                             ToStringFunc="@(_ => _?.Value)"
+                             SearchFunc="@SearchItems"
+                             OnClearButtonClick="@OnClearButtonClick"
+                             PopoverClass="mud-elevation-1">
+                <MoreItemsTemplate>
+                    <MudText Align="Align.Center" Class="px-4 py-1 font-size-10pt">
+                        Hanya @Length data pertama yang ditampilkan. Harap lakukan pencarian jika data yang diharapkan tidak tampil.
+                    </MudText>
+                </MoreItemsTemplate>
+            </MudAutocomplete>
+            break;
+    }
+</div>

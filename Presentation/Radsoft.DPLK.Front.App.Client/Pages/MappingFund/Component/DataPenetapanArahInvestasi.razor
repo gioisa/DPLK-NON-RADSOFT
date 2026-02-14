@@ -1,0 +1,114 @@
+﻿
+<div class="row">
+    <div class="col-4">
+        <div class="col-12">
+            <MudPaper Elevation="0" Width="100%" Class="p-5 border-custom2 mb-5">
+                <MudText Typo="Typo.h6">Information</MudText>
+                <MudText Class="text-muted" Typo="Typo.body2">Information Penetapan Arah Investasi</MudText>
+
+                <div class="d-flex flex-row gap-1 align-center pt-5">
+                    <MudIcon Icon="@Icons.Material.Filled.CalendarMonth" Size="Size.Large" />
+                    <div>
+                        <MudText Class="ms-2">01 Januari 2024</MudText>
+                        <MudText Class="text-muted ms-2" Typo="Typo.body2">Tanggal Efektif</MudText>
+                    </div>
+                </div>
+                <div class="d-flex flex-row gap-1 align-center pt-5">
+                    <MudIcon Icon="@Icons.Material.Filled.Assignment" Size="Size.Large" />
+                    <div>
+                        <MudText Class="ms-2">Individu</MudText>
+                        <MudText Class="text-muted ms-2" Typo="Typo.body2">Type</MudText>
+                    </div>
+                </div>
+                <div class="d-flex flex-row gap-1 align-center pt-5">
+                    <MudIcon Icon="@Icons.Material.Filled.GridView" Size="Size.Large" />
+                    <div>
+                        <MudText Class="ms-2">PPIP</MudText>
+                        <MudText Class="text-muted ms-2" Typo="Typo.body2">Produk</MudText>
+                    </div>
+                </div>
+                <div class="d-flex flex-row gap-1 align-center pt-5">
+                    <MudIcon Icon="@Icons.Material.Filled.Badge" Size="Size.Large" />
+                    <div>
+                        <MudText Class="ms-2">ID00000001234</MudText>
+                        <MudText Class="text-muted ms-2" Typo="Typo.body2">Nomor Peserta</MudText>
+                    </div>
+                </div>
+                <div class="d-flex flex-row gap-1 align-center pt-5">
+                    <MudIcon Icon="@Icons.Material.Filled.AccountBox" Size="Size.Large" />
+                    <div>
+                        <MudText Class="ms-2">Reza Hardiansyah</MudText>
+                        <MudText Class="text-muted ms-2" Typo="Typo.body2">Nama Peserta</MudText>
+                    </div>
+                </div>
+                <div class="d-flex flex-row gap-1 align-center pt-5">
+                    <MudIcon Icon="@Icons.Material.Filled.DataThresholding" Size="Size.Large" />
+                    <div>
+                        <MudText Class="ms-2">High</MudText>
+                        <MudText Class="text-muted ms-2" Typo="Typo.body2">Risk Appetite</MudText>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-row gap-1 align-center pt-5">
+                    <div class="col-12">
+                        <MudButton Variant="Variant.Filled" DropShadow="false" FullWidth="true" Color="Color.Default">Ubah Penetapan Arah Investas</MudButton>
+                    </div>
+                </div>
+            </MudPaper>
+
+            <MudPaper Elevation="0" Width="100%" Class="p-5 border-custom2 mb-5">
+                <MudText Typo="Typo.h6">Data Activity</MudText>
+                <MudText Class="text-muted" Typo="Typo.body2">Data Activity Anda</MudText>
+
+                <div class="d-flex flex-row gap-1 align-center pt-5">
+                    <MudIcon Icon="@Icons.Material.Filled.CalendarMonth" Size="Size.Large" />
+                    <div>
+                        <MudText Class="ms-2">Create Date</MudText>
+                        <MudText Class="text-muted ms-2" Typo="Typo.body2">02 April 2025, 10:00 AM</MudText>
+                    </div>
+                </div>
+
+            </MudPaper>
+        </div>
+    </div>
+    <div class="col-8">
+        <MudPaper Elevation="0" Width="100%" Class="p-5 border-custom2 mb-5">
+            <div class="col-12">
+                <div class="d-flex justify-space-between align-center p-4 border-custom border-left-0 border-top-0 border-right-0 bg-white"
+                     style="cursor: pointer;"
+                     @onclick="ToggleExpand">
+                    <div class="d-flex align-center gap-3">
+                        <MudIcon Icon="@Icons.Material.Filled.AttachMoney" Size="Size.Medium" />
+                        <MudText Typo="Typo.h6" Class="mb-0">Fund</MudText>
+                    </div>
+                    <MudIcon Icon="@(IsExpanded? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)" />
+                </div>
+
+                <MudCollapse Expanded="IsExpanded">
+                    <div class="p-4">
+                        <MudDataGrid T="FundItem" Items="@_FundList"
+                                     Striped="true"
+                                     Hover="true"
+                                     Dense="true"
+                                     Elevation="0"
+                                     HeaderClass="text-muted text-transform-uppercase"
+                                     ColumnResizeMode="ResizeMode.Column">
+                            <Columns>
+                                <PropertyColumn Property="_ => _.No" Title="No" Sortable="false" HeaderStyle="white-space: nowrap;" />
+                                <PropertyColumn Property="_ => _.Name" Title="Nama Fund" HeaderStyle="white-space: nowrap;" />
+                                <PropertyColumn Property="_ => _.Description" Title="Deskripsi" HeaderStyle="white-space: nowrap;" />
+                                <PropertyColumn Property="_ => _.Currency" Title="Mata Uang" HeaderStyle="white-space: nowrap;" />
+                                <PropertyColumn Property="_ => _.Risk" Title="Resiko" HeaderStyle="white-space: nowrap;" />
+                                <PropertyColumn Property="_ => _.Percentage" Title="Persentase" Format="{0}%" HeaderStyle="white-space: nowrap;" />
+                            </Columns>
+
+                            <NoRecordsContent>
+                                <MudText Align="Align.Center">Data Tidak Ada!</MudText>
+                            </NoRecordsContent>
+                        </MudDataGrid>
+                    </div>
+                </MudCollapse>
+            </div>
+        </MudPaper>
+    </div>
+</div>

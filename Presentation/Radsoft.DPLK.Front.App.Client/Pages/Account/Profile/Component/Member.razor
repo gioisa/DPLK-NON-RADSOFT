@@ -1,0 +1,935 @@
+﻿@using System.ComponentModel.DataAnnotations
+
+@if (!IsPic)
+{
+    <Microsoft.AspNetCore.Components.Sections.SectionContent SectionName="Toolbar">
+        <MudPaper Elevation="0" Width="100%" Class="pt-5 pb-0 border-custom border-left-0 border-top-0 border-right-0">
+            <div class="app-container container-xxl d-flex flex-column gap-2 mb-5">
+                <div>
+                    <ul class="breadcrumb breadcrumb-separator">
+                        <li class="breadcrumb-item text-muted">
+                            <a href="/" class="text-warning">Home</a>
+                        </li>
+                        <li class="breadcrumb-item text-muted">Account</li>
+                        <li class="breadcrumb-item text-muted">Profile</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <MudText Class="fw-semibold fs-4">Kepesertaan - @_Parent._MainContent._LoggedUser.CompanyName</MudText>
+                </div>
+            </div>
+        </MudPaper>
+    </Microsoft.AspNetCore.Components.Sections.SectionContent>
+}
+
+<div class="row mt-5">
+    <div class="col-lg-3 col-sm-12">
+        <MudPaper Elevation="0" Class="border-custom2 p-5 mb-3">
+            @if (_Info is not null)
+            {
+                <ActivityInformation ParticipantType="ParticipantType.Group" CoreParticipantId="@_Info.CoreGroupParticipantMemberId.Value" IsPic="false" />
+            }
+
+            @if (_ChangeRequest is null)
+            {
+                @if (_Parent.FormMode && GroupParticipantMemberId == Guid.Empty)
+                {
+                    <MudButton Variant="Variant.Filled" Size="Size.Small" Color="Color.Warning" DropShadow="false" FullWidth="true" OnClick="@Submit">Simpan</MudButton>
+                }
+                else if (_Parent.FormMode && GroupParticipantMemberId != Guid.Empty)
+                {
+                    <div class="d-flex flex-column gap-2">
+                        @if (_Parent._MainContent._LoggedUser.IsPic)
+                        {
+                            <MudButton Variant="Variant.Filled" Size="Size.Small" Color="Color.Warning" DropShadow="false" FullWidth="true" OnClick="@Submit">Simpan</MudButton>
+                        }
+                        else
+                        {
+                            <MudButton Variant="Variant.Filled" Size="Size.Small" Color="Color.Warning" DropShadow="false" FullWidth="true" OnClick="@RequestChangeData">Simpan</MudButton>
+                        }
+
+                        <MudButton Variant="Variant.Filled" Size="Size.Small" Color="Color.Error" DropShadow="false" FullWidth="true" OnClick="@(_ => SetFormMode(false))">Cancel</MudButton>
+                    </div>
+                }
+                else if (!_Parent.FormMode && GroupParticipantMemberId != Guid.Empty)
+                {
+                    <MudButton Variant="Variant.Filled" Size="Size.Small" Color="Color.Info" DropShadow="false" FullWidth="true" OnClick="@(_ => SetFormMode(true))">Edit Kepesertaan</MudButton>
+                }
+            }
+        </MudPaper>
+
+        @if (_ChangeRequest is not null && _ChangeRequest.Status == StatusApproval.ProcessApprovalEdit)
+        {
+            <MudPaper Elevation="0" Class="border-custom2 p-5 mb-3">
+                <div class="mb-2">
+                    <MudText Class="fw-semibold fs-5">Data Update Activity</MudText>
+                    <MudText Class="text-muted">Your Data Update Activity Information</MudText>
+                </div>
+
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <MudIcon Icon="ri-calendar-event-line" Size="Size.Large" Class="text-muted" />
+                    <div class="">
+                        <MudText>Update Date</MudText>
+                        <MudText Class="text-muted">@_ChangeRequest?.CreatedAt.ToString("dd MMM yy, hh:mm tt")</MudText>
+                    </div>
+                </div>
+
+                <div>
+                    <MudText>Status</MudText>
+                    <div class="d-flex flex-row gap-2 align-center mb-1">
+                        <MudIcon Icon="@Icons.Material.Filled.Circle" Color="Color.Warning" Class="indicator-icon indicator-icon-warning" />
+                        <MudText Class="text-muted">Waiting Approval</MudText>
+                    </div>
+                </div>
+            </MudPaper>
+        }
+    </div>
+
+    <div class="col-lg-9 col-sm-12">
+        <MudExpansionPanels Elevation="0" MultiExpansion="true">
+            <MudExpansionPanel Class="border-custom2 rounded-1" Expanded="true">
+                <TitleContent>
+                    <div class="d-flex align-center gap-2">
+                        <MudIcon Icon="ri-user-line" Color="Color.Dark" Size="Size.Small" />
+                        <MudText Class="fw-semibold" Inline="true">Informasi Pribadi</MudText>
+                    </div>
+                </TitleContent>
+                <ChildContent>
+                    <MudDivider Class="opacity-50 mb-5" />
+
+                    <section class="relative">
+                        <MudOverlay @bind-Visible="_InformationIsLoading" LightBackground="true" Absolute="true">
+                            <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+                        </MudOverlay>
+
+                        @if (!_Parent.FormMode)
+                        {
+                            <section class="mb-5">
+                                <div class="mb-3">
+                                    <MudText Class="fw-semibold fs-5">Data Diri</MudText>
+                                    <MudText Class="text-muted">Berikut detail data diri anda</MudText>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Nama</MudText>
+                                        <MudText Class="@($"fw-semibold flex-1 {SignChanged("Info", "Name")}")">
+                                            @if (!string.IsNullOrEmpty(SignChanged("Info", "Name")))
+                                            {
+                                                <MudTooltip Text="@_Info?.Name" Arrow="true">
+                                                    @GetValueChanged("Info", "Name", _Info?.Name)
+                                                </MudTooltip>
+                                            }
+                                            else
+                                            {
+                                                @_Info?.Name
+                                            }
+                                        </MudText>
+                                    </div>
+
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">NIP</MudText>
+                                        <MudText Class="@($"fw-semibold flex-1 {SignChanged("Info", "Nip")}")">
+                                            @if (!string.IsNullOrEmpty(SignChanged("Info", "Nip")))
+                                            {
+                                                <MudTooltip Text="@_Info?.Nip" Arrow="true">
+                                                    @GetValueChanged("Info", "Nip", _Info?.Nip)
+                                                </MudTooltip>
+                                            }
+                                            else
+                                            {
+                                                @_Info?.Nip
+                                            }
+                                        </MudText>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Nomor Tanda Pengenal</MudText>
+                                        <MudText Class="@($"fw-semibold flex-1 {SignChanged("Info", "IdCardNumber")}")">
+                                            @if (!string.IsNullOrEmpty(SignChanged("Info", "IdCardNumber")))
+                                            {
+                                                <MudTooltip Text="@_Info?.IdCardNumber" Arrow="true">
+                                                    @GetValueChanged("Info", "IdCardNumber", _Info?.IdCardNumber)
+                                                </MudTooltip>
+                                            }
+                                            else
+                                            {
+                                                @_Info?.IdCardNumber
+                                            }
+                                        </MudText>
+                                    </div>
+
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">NPWP</MudText>
+                                        <MudText Class="@($"fw-semibold flex-1 {SignChanged("Info", "Tin")}")">
+                                            @if (!string.IsNullOrEmpty(SignChanged("Info", "Tin")))
+                                            {
+                                                <MudTooltip Text="@_Info?.Tin" Arrow="true">
+                                                    @GetValueChanged("Info", "Tin", _Info?.Tin)
+                                                </MudTooltip>
+                                            }
+                                            else
+                                            {
+                                                @_Info?.Tin
+                                            }
+                                        </MudText>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Jenis Kelamin</MudText>
+                                        <MudText Class="@($"fw-semibold flex-1 {SignChanged("Info", "GenderCode")}")">
+                                            @if (!string.IsNullOrEmpty(SignChanged("Info", "GenderCode")))
+                                            {
+                                                <MudTooltip Text="@_Info?.Gender?.Value" Arrow="true">
+                                                    @GetValueChanged("Info", "GenderCode", _Info?.Gender?.Value)
+                                                </MudTooltip>
+                                            }
+                                            else
+                                            {
+                                                @_Info?.Gender?.Value
+                                            }
+                                        </MudText>
+                                    </div>
+
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Usia Pensiun</MudText>
+                                        <MudText Class="@($"fw-semibold flex-1 {SignChanged("Info", "PensionAge")}")">
+                                            @if (!string.IsNullOrEmpty(SignChanged("Info", "PensionAge")))
+                                            {
+                                                <MudTooltip Text="@_Info?.PensionAge?.ToString()" Arrow="true">
+                                                    @GetValueChanged("Info", "PensionAge", _Info?.PensionAge?.ToString())
+                                                </MudTooltip>
+                                            }
+                                            else
+                                            {
+                                                @_Info?.PensionAge
+                                            }
+                                        </MudText>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Alamat Email</MudText>
+                                        <MudText Class="@($"fw-semibold flex-1 {SignChanged("Info", "Email")}")">
+                                            @if (!string.IsNullOrEmpty(SignChanged("Info", "Email")))
+                                            {
+                                                <MudTooltip Text="@_Info?.Email" Arrow="true">
+                                                    @GetValueChanged("Info", "Email", _Info?.Email)
+                                                </MudTooltip>
+                                            }
+                                            else
+                                            {
+                                                @_Info?.Email
+                                            }
+                                        </MudText>
+                                    </div>
+
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Tempat Lahir</MudText>
+                                        <MudText Class="@($"fw-semibold flex-1 {SignChanged("Info", "PlaceOfBirth")}")">
+                                            @if (!string.IsNullOrEmpty(SignChanged("Info", "PlaceOfBirth")))
+                                            {
+                                                <MudTooltip Text="@_Info?.PlaceOfBirth" Arrow="true">
+                                                    @GetValueChanged("Info", "PlaceOfBirth", _Info?.PlaceOfBirth)
+                                                </MudTooltip>
+                                            }
+                                            else
+                                            {
+                                                @_Info?.PlaceOfBirth
+                                            }
+                                        </MudText>
+                                    </div>
+
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Tanggal Lahir</MudText>
+                                        <MudText Class="@($"fw-semibold flex-1 {SignChanged("Info", "DateOfBirth")}")">
+                                            @if (!string.IsNullOrEmpty(SignChanged("Info", "DateOfBirth")))
+                                            {
+                                                <MudTooltip Text="@_Info?.DateOfBirth?.ToString("dd MMMM yyyy")" Arrow="true">
+                                                    @GetValueChanged("Info", "DateOfBirth", _Info?.DateOfBirth?.ToString("dd MMMM yyyy"))
+                                                </MudTooltip>
+                                            }
+                                            else
+                                            {
+                                                @_Info?.DateOfBirth?.ToString("dd MMMM yyyy")
+                                            }
+                                        </MudText>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">No Rekening</MudText>
+                                        <MudText Class="@($"fw-semibold flex-1 {SignChanged("Info", "BankAccountNumber")}")">
+                                            @if (!string.IsNullOrEmpty(SignChanged("Info", "BankAccountNumber")))
+                                            {
+                                                <MudTooltip Text="@_Info?.BankAccountNumber" Arrow="true">
+                                                    @GetValueChanged("Info", "BankAccountNumber", _Info?.BankAccountNumber)
+                                                </MudTooltip>
+                                            }
+                                            else
+                                            {
+                                                @_Info?.BankAccountNumber
+                                            }
+                                        </MudText>
+                                    </div>
+
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Atas Nama</MudText>
+                                        <MudText Class="@($"fw-semibold flex-1 {SignChanged("Info", "BankAccountName")}")">
+                                            @if (!string.IsNullOrEmpty(SignChanged("Info", "BankAccountName")))
+                                            {
+                                                <MudTooltip Text="@_Info?.BankAccountName" Arrow="true">
+                                                    @GetValueChanged("Info", "BankAccountName", _Info?.BankAccountName)
+                                                </MudTooltip>
+                                            }
+                                            else
+                                            {
+                                                @_Info?.BankAccountName
+                                            }
+                                        </MudText>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Cabang Bank</MudText>
+                                        <MudText Class="@($"fw-semibold flex-1 {SignChanged("Info", "BankBranchName")}")">
+                                            @if (!string.IsNullOrEmpty(SignChanged("Info", "BankBranchName")))
+                                            {
+                                                <MudTooltip Text="@_Info?.BankBranchName" Arrow="true">
+                                                    @GetValueChanged("Info", "BankBranchName", _Info?.BankBranchName)
+                                                </MudTooltip>
+                                            }
+                                            else
+                                            {
+                                                @_Info?.BankBranchName
+                                            }
+                                        </MudText>
+                                    </div>
+
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Nama Bank</MudText>
+                                        <MudText Class="@($"fw-semibold flex-1 {SignChanged("Info", "BankName")}")">
+                                            @if (!string.IsNullOrEmpty(SignChanged("Info", "BankName")))
+                                            {
+                                                <MudTooltip Text="@_Info?.BankName" Arrow="true">
+                                                    @GetValueChanged("Info", "BankName", _Info?.BankName)
+                                                </MudTooltip>
+                                            }
+                                            else
+                                            {
+                                                @_Info?.BankName
+                                            }
+                                        </MudText>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Tanggal Masuk Kerja</MudText>
+                                        <MudText Class="@($"fw-semibold flex-1 {SignChanged("Info", "EffectiveWorkingDate")}")">
+                                            @if (!string.IsNullOrEmpty(SignChanged("Info", "EffectiveWorkingDate")))
+                                            {
+                                                <MudTooltip Text="@_Info?.EffectiveWorkingDate?.ToString("dd MMMM yyyy")" Arrow="true">
+                                                    @GetValueChanged("Info", "EffectiveWorkingDate", _Info?.EffectiveWorkingDate?.ToString("dd MMMM yyyy"))
+                                                </MudTooltip>
+                                            }
+                                            else
+                                            {
+                                                @_Info?.EffectiveWorkingDate?.ToString("dd MMMM yyyy")
+                                            }
+                                        </MudText>
+                                    </div>
+
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Golongan</MudText>
+                                        <MudText Class="@($"fw-semibold flex-1 {SignChanged("Info", "GradeCode")}")">
+                                            @if (!string.IsNullOrEmpty(SignChanged("Info", "GradeCode")))
+                                            {
+                                                <MudTooltip Text="@_Info?.Grade?.Value" Arrow="true">
+                                                    @GetValueChanged("Info", "GradeCode", _Info?.Grade?.Value)
+                                                </MudTooltip>
+                                            }
+                                            else
+                                            {
+                                                @_Info?.Grade?.Value
+                                            }
+                                        </MudText>
+                                    </div>
+
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Pangkat</MudText>
+                                        <MudText Class="@($"fw-semibold flex-1 {SignChanged("Info", "PositionCode")}")">
+                                            @if (!string.IsNullOrEmpty(SignChanged("Info", "PositionCode")))
+                                            {
+                                                <MudTooltip Text="@_Info?.Position?.Value" Arrow="true">
+                                                    @GetValueChanged("Info", "PositionCode", _Info?.Position?.Value)
+                                                </MudTooltip>
+                                            }
+                                            else
+                                            {
+                                                @_Info?.Position?.Value
+                                            }
+                                        </MudText>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section class="mb-5">
+                                <div class="mb-3">
+                                    <MudText Class="fw-semibold fs-5 opacity-75">Alamat Lengkap (sesuai dengan tanda pengenal)</MudText>
+                                    <MudDivider Class="my-2" />
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Alamat Lengkap</MudText>
+                                        <MudText Class="@($"fw-semibold flex-1 {SignChanged("Info", "AddressLine1")}")">
+                                            @if (!string.IsNullOrEmpty(SignChanged("Info", "AddressLine1")))
+                                            {
+                                                <MudTooltip Text="@_Info?.AddressLine1" Arrow="true">
+                                                    @GetValueChanged("Info", "AddressLine1", _Info?.AddressLine1)
+                                                </MudTooltip>
+                                            }
+                                            else
+                                            {
+                                                @_Info?.AddressLine1
+                                            }
+                                        </MudText>
+                                    </div>
+
+                                    <div class="col-lg-2 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">RT</MudText>
+                                        <MudText Class="@($"fw-semibold flex-1 {SignChanged("Info", "Rt")}")">
+                                            @if (!string.IsNullOrEmpty(SignChanged("Info", "Rt")))
+                                            {
+                                                <MudTooltip Text="@_Info?.Rt" Arrow="true">
+                                                    @GetValueChanged("Info", "Rt", _Info?.Rt)
+                                                </MudTooltip>
+                                            }
+                                            else
+                                            {
+                                                @_Info?.Rt
+                                            }
+                                        </MudText>
+                                    </div>
+
+                                    <div class="col-lg-2 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">RW</MudText>
+                                        <MudText Class="@($"fw-semibold flex-1 {SignChanged("Info", "Rw")}")">
+                                            @if (!string.IsNullOrEmpty(SignChanged("Info", "Rw")))
+                                            {
+                                                <MudTooltip Text="@_Info?.Rw" Arrow="true">
+                                                    @GetValueChanged("Info", "Rw", _Info?.Rw)
+                                                </MudTooltip>
+                                            }
+                                            else
+                                            {
+                                                @_Info?.Rw
+                                            }
+                                        </MudText>
+                                    </div>
+
+                                    <div class="col-lg-2 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Kode Pos</MudText>
+                                        <MudText Class="@($"fw-semibold flex-1 {SignChanged("Info", "ZipCode")}")">
+                                            @if (!string.IsNullOrEmpty(SignChanged("Info", "ZipCode")))
+                                            {
+                                                <MudTooltip Text="@_Info?.ZipCode" Arrow="true">
+                                                    @GetValueChanged("Info", "ZipCode", _Info?.ZipCode)
+                                                </MudTooltip>
+                                            }
+                                            else
+                                            {
+                                                @_Info?.ZipCode
+                                            }
+                                        </MudText>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Provinsi</MudText>
+                                        <MudText Class="@($"fw-semibold flex-1 {SignChanged("Info", "ProvinceCode")}")">
+                                            @if (!string.IsNullOrEmpty(SignChanged("Info", "ProvinceCode")))
+                                            {
+                                                <MudTooltip Text="@_Info?.Province?.Value" Arrow="true">
+                                                    @GetValueChanged("Info", "ProvinceCode", _Info?.Province?.Value)
+                                                </MudTooltip>
+                                            }
+                                            else
+                                            {
+                                                @_Info?.Province?.Value
+                                            }
+                                        </MudText>
+                                    </div>
+
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Kota / Kotamadya</MudText>
+                                        <MudText Class="@($"fw-semibold flex-1 {SignChanged("Info", "MunicipalCode")}")">
+                                            @if (!string.IsNullOrEmpty(SignChanged("Info", "MunicipalCode")))
+                                            {
+                                                <MudTooltip Text="@_Info?.Municipal?.Value" Arrow="true">
+                                                    @GetValueChanged("Info", "MunicipalCode", _Info?.Municipal?.Value)
+                                                </MudTooltip>
+                                            }
+                                            else
+                                            {
+                                                @_Info?.Municipal?.Value
+                                            }
+                                        </MudText>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Kecamatan</MudText>
+                                        <MudText Class="@($"fw-semibold flex-1 {SignChanged("Info", "DistrictCode")}")">
+                                            @if (!string.IsNullOrEmpty(SignChanged("Info", "DistrictCode")))
+                                            {
+                                                <MudTooltip Text="@_Info?.District?.Value" Arrow="true">
+                                                    @GetValueChanged("Info", "DistrictCode", _Info?.District?.Value)
+                                                </MudTooltip>
+                                            }
+                                            else
+                                            {
+                                                @_Info?.District?.Value
+                                            }
+                                        </MudText>
+                                    </div>
+
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Kelurahan</MudText>
+                                        <MudText Class="@($"fw-semibold flex-1 {SignChanged("Info", "UrbanVillageCode")}")">
+                                            @if (!string.IsNullOrEmpty(SignChanged("Info", "UrbanVillageCode")))
+                                            {
+                                                <MudTooltip Text="@_Info?.UrbanVillage?.Value" Arrow="true">
+                                                    @GetValueChanged("Info", "UrbanVillageCode", _Info?.UrbanVillage?.Value)
+                                                </MudTooltip>
+                                            }
+                                            else
+                                            {
+                                                @_Info?.UrbanVillage?.Value
+                                            }
+                                        </MudText>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                        <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">No. Handphone</MudText>
+                                        <MudText Class="@($"fw-semibold flex-1 {SignChanged("Info", "MobilePhone")}")">
+                                            @if (!string.IsNullOrEmpty(SignChanged("Info", "MobilePhone")))
+                                            {
+                                                <MudTooltip Text="@_Info?.MobilePhone" Arrow="true">
+                                                    @GetValueChanged("Info", "MobilePhone", _Info?.MobilePhone)
+                                                </MudTooltip>
+                                            }
+                                            else
+                                            {
+                                                @_Info?.MobilePhone
+                                            }
+                                        </MudText>
+                                    </div>
+                                </div>
+                            </section>   
+                        }
+                        else
+                        {
+                            <MudForm @ref="_Form" @bind-IsValid="@_FormIsValid">
+                                @if (IsPic)
+                                {
+                                    <section class="mb-2">
+                                        <div class="d-flex align-center gap-2">
+                                            <MudIcon Icon="ri-contacts-book-2-line" Color="Color.Dark" Size="Size.Small" />
+                                            <MudText Class="fw-semibold" Inline="true">Data Diri</MudText>
+                                        </div>
+
+                                        <MudDivider Class="my-2"/>
+
+                                        <div class="row">
+                                            <div class="col-lg-4 col-sm-12 mb-3">
+                                                <SignMandatory Text="Nama Peserta" />
+                                                <MudTextField @bind-Value="_InfoRequest.Name" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Counter="200" MaxLength="200" Clearable />
+                                            </div>
+
+                                            <div class="col-lg-4 col-sm-12 mb-3">
+                                                <SignMandatory Text="NIP" />
+                                                <MudTextField @bind-Value="_InfoRequest.Nip" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Mask="@(MaskNomor())" Counter="24" MaxLength="24" Clearable />
+                                            </div>
+
+                                            <div class="col-lg-4 col-sm-12 mb-3">
+                                                <SignMandatory Text="Nomor KTP" />
+                                                <MudTextField @bind-Value="_InfoRequest.IdCardNumber" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Mask="@(MaskNomor())" Counter="24" MaxLength="24" Clearable />
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-lg-4 col-sm-12 mb-3">
+                                                <SignMandatory Text="NPWP" />
+                                                <MudTextField @bind-Value="_InfoRequest.Tin" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Mask="@(MaskNomor())" Counter="24" MaxLength="24" Clearable />
+                                            </div>
+
+                                            <div class="col-lg-4 col-sm-12 mb-3">
+                                                <SignMandatory Text="Jenis Kelamin" />
+                                                <MasterValue Type="MasterValueType.Gender" ElementType="MasterValueElementType.Radio" @bind-Value="_GenderSelectedItem" Class="ml-2" />
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-lg-4 col-sm-12 mb-3">
+                                                <SignMandatory Text="Email" />
+                                                <MudTextField @bind-Value="_InfoRequest.Email" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Validation="@(new EmailAddressAttribute { ErrorMessage = "The email address is invalid" })" Counter="50" MaxLength="50" Clearable />
+                                            </div>
+
+                                            <div class="col-lg-4 col-sm-12 mb-3">
+                                                <SignMandatory Text="Tempat Lahir" />
+                                                <MudTextField @bind-Value="_InfoRequest.PlaceOfBirth" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Counter="200" MaxLength="200" Clearable />
+                                            </div>
+
+                                            <div class="col-lg-4 col-sm-12 mb-3">
+                                                <SignMandatory Text="Tanggal Lahir" />
+                                                <MudDatePicker @bind-Date="_InfoRequest.DateOfBirth" Variant="Variant.Outlined" PickerVariant="PickerVariant.Dialog" Margin="Margin.Dense" DateFormat="dd MMMM yyyy" Placeholder="Select Date" MaxDate="@(DateTime.Now)" Required="true" RequiredError="This Field is required!" />
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-lg-4 col-sm-12 mb-3">
+                                                <SignMandatory Text="Nama Bank" />
+                                                <Bank @ref="_BankElement" @bind-Value="_BankSelectedItem" OnClearButtonClick="@(_ => _BankBranchSelectedItem = null)" />
+                                            </div>
+
+                                            <div class="col-lg-4 col-sm-12 mb-3">
+                                                <SignMandatory Text="No Rekening" />
+                                                <MudTextField @bind-Value="_InfoRequest.BankAccountNumber" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Mask="@(MaskNomor())" Counter="24" MaxLength="24" Clearable />
+                                            </div>
+
+                                            <div class="col-lg-4 col-sm-12 mb-3">
+                                                <SignMandatory Text="Atas Nama" />
+                                                <MudTextField @bind-Value="_InfoRequest.BankAccountName" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Counter="200" MaxLength="200" Clearable />
+                                            </div>
+
+                                            <div class="col-lg-4 col-sm-12 mb-4">
+                                                <SignMandatory Text="Cabang Bank" />
+                                                <BankBranch @ref="_BankBranchElement" @bind-Value="_BankBranchSelectedItem" BankId="@(_BankSelectedItem?.CoreBankId ?? 0)" Disabled="@(_BankSelectedItem is null)" />
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-lg-4 col-sm-12 mb-3">
+                                                <SignMandatory Text="Tangggal Masuk Kerja" />
+                                                <MudDatePicker @bind-Date="_InfoRequest.EffectiveWorkingDate" Variant="Variant.Outlined" PickerVariant="PickerVariant.Dialog" Margin="Margin.Dense" DateFormat="dd MMMM yyyy" Placeholder="Select Date" Required="true" RequiredError="This Field is required!" />
+                                            </div>
+
+                                            <div class="col-lg-4 col-sm-12 mb-3">
+                                                <SignMandatory Text="Golongan" />
+                                                <MasterValue Type="MasterValueType.Grade" ElementType="MasterValueElementType.Select" Value="_GradeSelectedItem" ValueChanged="GradeOnChange" OnClearButtonClick="@(_ => GradeOnChange(null))" />
+                                            </div>
+
+                                            <div class="col-lg-4 col-sm-12 mb-3">
+                                                <SignMandatory Text="Pangkat" />
+                                                <MasterValue @ref="_PositionElement" Type="MasterValueType.Position" ElementType="MasterValueElementType.Select" @bind-Value="_PositionSelectedItem" IncludeCode="@_PositionIncludeCode" LoadDataAfterRender="@(GroupParticipantMemberId != Guid.Empty)" Disabled="@(_GradeSelectedItem is null)" />
+                                            </div>
+                                        </div>
+                                    </section>
+                                }
+
+                                <section class="mb-5">
+                                    <div class="d-flex align-center gap-2">
+                                        <MudIcon Icon="ri-contacts-book-2-line" Color="Color.Dark" Size="Size.Small" />
+                                        <MudText Class="fw-semibold" Inline="true">Alamat Lengkap (sesuai dengan tanda pengenal)</MudText>
+                                    </div>
+
+                                    <MudDivider Class="my-2" />
+
+                                    <div class="row">
+                                        <div class="col-lg-6 col-sm-12 mb-3">
+                                            <SignMandatory Text="Alamat Lengkap" />
+                                            <MudTextField @bind-Value="_InfoRequest.AddressLine1" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Counter="200" MaxLength="200" Clearable />
+                                        </div>
+
+                                        <div class="col-lg-2 col-sm-12 mb-3">
+                                            <SignMandatory Text="RT" />
+                                            <MudTextField @bind-Value="_InfoRequest.Rt" Placeholder="RT" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Mask="@(new RegexMask(@"^\d{0,3}$"))" Counter="3" MaxLength="3" Clearable />
+                                        </div>
+
+                                        <div class="col-lg-2 col-sm-12 mb-3">
+                                            <SignMandatory Text="RW" />
+                                            <MudTextField @bind-Value="_InfoRequest.Rw" Placeholder="RW" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Mask="@(new RegexMask(@"^\d{0,3}$"))" Counter="3" MaxLength="3" Clearable />
+                                        </div>
+
+                                        <div class="col-lg-2 col-sm-12 mb-3">
+                                            <SignMandatory Text="Kode POS" />
+                                            <MudTextField @bind-Value="_InfoRequest.ZipCode" Placeholder="Kode POS" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Mask="@(new RegexMask(@"^\d{0,10}$"))" Counter="10" MaxLength="10" Clearable />
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-lg-3 col-sm-12 mb-3">
+                                            <SignMandatory Text="Provinsi" />
+                                            <MasterValue Type="MasterValueType.Province" ElementType="MasterValueElementType.AutoComplete" @bind-Value="_AddressProvinceSelectedItem" OnClearButtonClick="@(_ => RegionClear(1))" />
+                                        </div>
+
+                                        <div class="col-lg-3 col-sm-12 mb-3">
+                                            <SignMandatory Text="Kota / Kotamadya" />
+                                            <MasterValue @ref="_AddressCityElement" Type="MasterValueType.Municipal" ElementType="MasterValueElementType.AutoComplete" @bind-Value="_AddressCitySelectedItem" ParentId="@(_AddressProvinceSelectedItem?.CoreId ?? 0)" Disabled="@(_AddressProvinceSelectedItem == null)" OnClearButtonClick="@(_ => RegionClear(2))" />
+                                        </div>
+
+                                        <div class="col-lg-3 col-sm-12 mb-3">
+                                            <SignMandatory Text="Kecamatan" />
+                                            <MasterValue @ref="_AddressDistrictElement" Type="MasterValueType.District" ElementType="MasterValueElementType.AutoComplete" @bind-Value="_AddressDistrictSelectedItem" ParentId="@(_AddressCitySelectedItem?.CoreId ?? 0)" Disabled="@(_AddressCitySelectedItem == null)" OnClearButtonClick="@(_ => RegionClear(3))" />
+                                        </div>
+
+                                        <div class="col-lg-3 col-sm-12 mb-3">
+                                            <SignMandatory Text="Kelurahan" />
+                                            <MasterValue @ref="_AddressVillageElement" Type="MasterValueType.UrbanVillage" ElementType="MasterValueElementType.AutoComplete" @bind-Value="_AddressVillageSelectedItem" ParentId="@(_AddressDistrictSelectedItem?.CoreId ?? 0)" Disabled="@(_AddressDistrictSelectedItem == null)" />
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-lg-3 col-sm-12 mb-3">
+                                            <SignMandatory Text="No Handphone" />
+                                            <MudTextField @bind-Value="_InfoRequest.MobilePhone" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Validation="@(new Func<string, string>(ValidatePhoneNumber))" Mask="@(MaskPhoneNumber())" Counter="14" MaxLength="14" Clearable />
+                                        </div>
+                                    </div>
+                                </section>
+                            </MudForm>
+                        }
+                    </section>
+                </ChildContent>
+            </MudExpansionPanel>
+        
+            <MudExpansionPanel Class="border-custom2 rounded-1" Expanded="true">
+                <TitleContent>
+                    <div class="d-flex align-center gap-2">
+                        <MudIcon Icon="ri-user-line" Color="Color.Dark" Size="Size.Small" />
+                        <MudText Class="fw-semibold" Inline="true">Penilaian Risiko Investasi Peserta</MudText>
+                    </div>
+                </TitleContent>
+                <ChildContent>
+                    <MudDivider Class="opacity-50 mb-5" />
+
+                    <MudPaper Elevation="0" Class="p-7_5 border-custom mb-5 rounded-1">
+                        <div class="d-flex flex-md-row flex-column gap-4 justify-space-between">
+                            <div>
+                                <MudText Class="fw-bold font-size-18px">Penilaian Profil Risiko Investasi Peserta</MudText>
+                                <MudText Class="text-muted">Profil resiko tersebut di atas dapat membantu Anda untuk menentukan arahan investasi</MudText>
+                            </div>
+
+                            <div class="d-flex align-center">
+                                <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Outlined.Info" IconColor="Color.Dark" Color="Color.Warning" OnClick="ShowRiskProfileWarning" DropShadow="false" Style="background: #FFC107;"><MudText Color="Color.Dark">Info Produk</MudText></MudButton>
+                            </div>
+                        </div>
+                    </MudPaper>
+
+                    <div class="position-relative">
+                        <MudOverlay @bind-Visible="_RiskProfileIsLoading" LightBackground="true" Absolute="true">
+                            <MudProgressCircular Color="Color.Primary" Size="Size.Small" Indeterminate="true" />
+                        </MudOverlay>
+
+                        <div class="row">
+                            <div class="col-lg-8 col-sm-12 mb-3">
+                                <MudPaper Elevation="0" Class="p-7_5 border-custom rounded-1 d-flex flex-column gap-5">
+                                    @foreach (var item in _RiskProfileQuestions)
+                                    {
+                                        <div>
+                                            <MudText Class="fw-semibold">@((char)item.Count). @item.Question</MudText>
+
+                                            @if (_Parent.FormMode)
+                                            {
+                                                <MudRadioGroup T="RiskProfileAnswerViewModel" Class="ml-1" Value="item.AnswerSelected" ValueChanged="@(a => QuestionAnswered(a.IdAnswer, item))">
+                                                    @foreach (var answer in item.Answers)
+                                                    {
+                                                        <MudRadio T="RiskProfileAnswerViewModel" Value="answer" Color="Color.Primary" Dense="true" Size="Size.Small">@answer.GetFullText()</MudRadio>
+                                                    }
+                                                </MudRadioGroup>
+                                            }
+                                            else
+                                            {
+                                                <MudText Class="@(SignChangeRiskProfileAnswer(item.IdQuestion.ToString()))">
+                                                    @if (!string.IsNullOrEmpty(SignChangeRiskProfileAnswer(item.IdQuestion.ToString())))
+                                                    {
+                                                        <MudTooltip Text="@(item.AnswerSelected is not null ? item.AnswerSelected.GetFullText() : string.Empty)" Arrow="true">
+                                                            @GetValueChangedRiskProfileAnswer(item.IdQuestion.ToString(), item.AnswerSelected is not null ? item.AnswerSelected.GetFullText() : string.Empty)
+                                                        </MudTooltip>
+                                                    }
+                                                    else
+                                                    {
+                                                        @(item.AnswerSelected is not null ? item.AnswerSelected.GetFullText() : string.Empty)
+                                                    }
+                                                </MudText>
+                                            }
+                                        </div>
+                                    }
+                                </MudPaper>
+                            </div>
+
+                            <div class="col-lg-4 col-sm-12 mb-3">
+                                <MudPaper Elevation="0" Class="p-7_5 border-2 border-dotted rounded-1 d-flex flex-column gap-3 position-relative" Style="border-color: #F7AC03; background-color: #FFFCE2;">
+                                    <MudOverlay @bind-Visible="_RiskScoringIsLoading" LightBackground="true" Absolute="true">
+                                        <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+                                    </MudOverlay>
+                                    
+                                    @if (_Parent.FormMode)
+                                    {
+                                        <div>
+                                            <MudButton Variant="Variant.Filled" FullWidth="true" Color="Color.Info" DropShadow="false" OnClick="DoGetRiskProfileScoring">Refresh Hasil</MudButton>
+                                        </div>
+                                    }
+
+                                    @if (!string.IsNullOrEmpty(_RiskScoringProfileName))
+                                    {
+                                        <div class="d-flex flex-row gap-3 align-center">
+                                            <MudIcon Icon="@Icons.Material.Outlined.RemoveRedEye" Color="Color.Warning" Size="Size.Large" />
+                                            <MudText Inline="true" Class="fw-bold font-size-21_5px">Hasil Penilaian</MudText>
+                                        </div>
+
+                                        <div>
+                                            <MudText Class="fw-semibold opacity-75">Berdasarkan jawaban yang telah Anda berikan, total nilai Anda adalah</MudText>
+                                        </div>
+
+                                        <div>
+                                            <MudText Class="@($"fw-bold font-size-21_5px {SignChanged("RiskProfile", "TotalScore")}")">
+                                                @if (!string.IsNullOrEmpty(SignChanged("RiskProfile", "TotalScore")))
+                                                {
+                                                    <MudTooltip Text="@($"{_RiskScoringValue} Poin")" Arrow="true">
+                                                        @GetValueChanged("RiskProfile", "TotalScore", _RiskScoringValue.ToString()) Poin
+                                                    </MudTooltip>
+                                                }
+                                                else
+                                                {
+                                                    @($"{_RiskScoringValue} Poin")
+                                                }
+                                            </MudText>
+                                        </div>
+
+                                        <div>
+                                            <MudText Class="fw-semibold opacity-75">Berdasarkan nilai Anda dan penjelasan di atas, maka menurut profil risiko Anda adalah :</MudText>
+                                            <MudText Class="fw-semibold opacity-75">(Mohon berikan tanda silang (X) sesuai profil risiko dari total nilai Anda)</MudText>
+                                        </div>
+
+                                        <div>
+                                            <MudText Class="@($"fw-bold font-size-21_5px {SignChanged("RiskProfile", "ProfileName")}")">
+                                                @if (!string.IsNullOrEmpty(SignChanged("RiskProfile", "ProfileName")))
+                                                {
+                                                    <MudTooltip Text="@_RiskScoringProfileName" Arrow="true">
+                                                        @GetValueChanged("RiskProfile", "ProfileName", _RiskScoringProfileName)
+                                                    </MudTooltip>
+                                                }
+                                                else
+                                                {
+                                                    @_RiskScoringProfileName
+                                                }
+                                            </MudText>
+                                        </div>
+                                    }
+                                </MudPaper>
+                            </div>
+                        </div>
+                    </div>
+                </ChildContent>
+            </MudExpansionPanel>
+        
+            <MudExpansionPanel Class="border-custom2 rounded-1" Expanded="true">
+                <TitleContent>
+                    <div class="d-flex align-center gap-2">
+                        <MudIcon Icon="ri-file-copy-2-line" Color="Color.Dark" Size="Size.Small" />
+                        <MudText Class="fw-semibold" Inline="true">Dokumen Kelengkapan Pendaftaran DPLK</MudText>
+                    </div>
+                </TitleContent>
+                <ChildContent>
+                    <MudDivider Class="opacity-50 mb-5" />
+
+                    <section class="relative">
+                        <MudOverlay @bind-Visible="_FilesIsLoading" LightBackground="true" Absolute="true">
+                            <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+                        </MudOverlay>
+
+                        @foreach (var a in _Files)
+                        {
+                            <div class="row">
+                                <div class="col-lg-6 col-sm-12 mb-2">
+                                    <MudText Class="fw-semibold">@($"{a.No}. {a.Title}")</MudText>
+                                    <MudText Class="text-muted" Style="margin-left: 16px !important;">@a.Description</MudText>
+                                </div>
+
+                                <div class="col-lg-6 col-sm-12 mb-2">
+                                    @if (_Parent.FormMode)
+                                    {
+                                        <MudFileUpload T="IReadOnlyList<IBrowserFile>" OnFilesChanged="@(evt => UploadFileChanged(evt, a))" Accept="@a.GetAcceptType()" Class="mt-3 mb-2" AppendMultipleFiles>
+                                            <ActivatorContent>
+                                                <MudButton Variant="Variant.Filled" Color="Color.Surface" Size="Size.Small" StartIcon="ri-upload-2-line" DropShadow="false" Class="text-white" Style="background-color: #6C757D !important;">
+                                                    Upload
+                                                </MudButton>
+                                            </ActivatorContent>
+                                        </MudFileUpload>
+                                    }
+
+                                    @if (a.Items.Count > 0)
+                                    {
+                                        <MudPaper Elevation="0" Outlined="true" Class="p-3 d-flex flex-column gap-2 ">
+                                            @foreach (var b in a.Items)
+                                            {
+                                                <div class="position-relative d-flex gap-2">
+                                                    <MudOverlay @bind-Visible="b.IsLoading" LightBackground="true" Absolute="true">
+                                                        <MudProgressCircular Color="Color.Primary" Size="Size.Small" Indeterminate="true" />
+                                                    </MudOverlay>
+
+                                                    <MudIcon Icon="ri-file-line" Color="@(IconColor(b))" />
+
+                                                    <div class="d-flex align-center gap-2">
+                                                        <MudTooltip Text="@b.Filename" Arrow="true">
+                                                            <MudText Class="@($"text-truncate {TextClasses(b)}")">
+                                                                @b.Filename
+                                                            </MudText>
+                                                        </MudTooltip>
+                                                            
+                                                        <div class="">
+                                                            <MudTooltip Text="Preview">
+                                                                <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Size="Size.Small" Color="Color.Primary" OnClick="@(_ => PreviewFile(b))" />
+                                                            </MudTooltip>
+
+                                                            @if (_Parent.FormMode)
+                                                            {
+                                                                @if (!_FileDeleted.Contains(b.Id))
+                                                                {
+                                                                    <MudTooltip Text="Delete">
+                                                                        <MudIconButton Icon="@Icons.Material.Filled.Cancel" Size="Size.Small" Color="Color.Error" OnClick="@(___ => DeleteFile(a.Kode, b))" />
+                                                                    </MudTooltip>
+                                                                }
+
+                                                                @if (b.Id != Guid.Empty && _FileDeleted.Contains(b.Id))
+                                                                {
+                                                                    <MudTooltip Text="Cancel Delete">
+                                                                        <MudIconButton Icon="ri-arrow-go-back-line" Size="Size.Small" Color="Color.Info" OnClick="@(_ => _FileDeleted.Remove(b.Id))" />
+                                                                    </MudTooltip>
+                                                                }
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            }
+
+                                        </MudPaper>
+                                    }
+                                </div>
+                            </div>
+
+                            if (_Files.Last().No != a.No)
+                            {
+                                <MudDivider Class="my-3 opacity-50" />
+                            }
+                        }
+                    </section>
+                </ChildContent>
+            </MudExpansionPanel>
+        </MudExpansionPanels>
+    </div>
+</div>

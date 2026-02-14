@@ -1,0 +1,7 @@
+﻿<section class="d-flex flex-column align-center justify-center p-10">
+    <MudImage Src="@($"Images/{Image}")" Width="@ImageWidth" Height="@ImageHeight" Class="mb-10" />
+    <MudText Typo="Typo.h5" Class="fw-semibold mb-10">@Subject</MudText>
+    <MudText Align="Align.Center" Class="mb-20">@((MarkupString)Description)</MudText>
+
+    @ChildContent
+</section>

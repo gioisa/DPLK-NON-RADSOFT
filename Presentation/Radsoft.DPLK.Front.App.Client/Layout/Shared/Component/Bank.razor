@@ -1,0 +1,33 @@
+﻿<div class="position-relative @(WrapperClass)">
+    <MudOverlay @bind-Visible="_IsLoading" LightBackground="true" Absolute="true">
+        <MudProgressCircular Color="Color.Primary" Size="Size.Small" Indeterminate="true" />
+    </MudOverlay>
+
+    <MudAutocomplete T="BankResponse" @ref="_Element"
+                     Variant="Variant.Outlined"
+                     Dense="true"
+                     Margin="Margin.Dense"
+                     Label="@Label"
+                     Placeholder="@Placeholder"
+                     Class="@Class"
+                     Value="@Value"
+                     ValueChanged="@ValueChanged"
+                     Required="@Required"
+                     RequiredError="This is required!"
+                     OnlyValidateIfDirty="true"
+                     Clearable="@Clearable"
+                     Disabled="@Disabled"
+                     ResetValueOnEmptyText="true"
+                     ShowProgressIndicator="true"
+                     MaxItems="@Length"
+                     ToStringFunc="@(_ => _?.Name)"
+                     SearchFunc="@GetItems"
+                     OnClearButtonClick="@OnClearButtonClick"
+                     PopoverClass="mud-elevation-1">
+        <MoreItemsTemplate>
+            <MudText Align="Align.Center" Class="px-4 py-1 font-size-10pt">
+                Hanya @Length data pertama yang ditampilkan. Harap lakukan pencarian jika data yang diharapkan tidak tampil.
+            </MudText>
+        </MoreItemsTemplate>
+    </MudAutocomplete>
+</div>

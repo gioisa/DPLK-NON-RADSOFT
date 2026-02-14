@@ -1,0 +1,119 @@
+﻿@page "/PengajuanPensiun"
+
+<Microsoft.AspNetCore.Components.Sections.SectionContent SectionName="Toolbar">
+    <MudPaper Elevation="0" Width="100%" Class="pt-5 pb-3 border-custom border-left-0 border-top-0 border-right-0">
+        <div class="app-container container-xxl d-flex flex-column gap-5">
+            <div class="d-flex flex-md-row flex-column justify-space-between align-items-center">
+                <div>
+                    <MudText Class="fw-semibold"><span class="text-primary">Home</span><span class="text-muted"> / Pengajuan Pensiun</span></MudText>
+                </div>
+            </div>
+            <div>
+                <MudText Typo="Typo.h6">Pengajuan Pensiun @SectionTitle()</MudText>
+            </div>
+        </div>
+    </MudPaper>
+</Microsoft.AspNetCore.Components.Sections.SectionContent>
+
+<Microsoft.AspNetCore.Components.Sections.SectionContent SectionName="PageTitle">
+    <div></div>
+</Microsoft.AspNetCore.Components.Sections.SectionContent>
+
+@if (!_showListBenefitPayment)
+{
+    <div class="d-flex flex-column align-center justify-center" style="min-height: 70vh;">
+        <MudImage Src="Images/NotFoundImage.png" Width="300" Height="300" Class="mb-5" />
+        <div class="pb-5">
+            <MudText Typo="Typo.h5" Align="Align.Center" Class="">
+                <b>Belum Ada Data Pengajuan Pensiun</b>
+            </MudText>
+        </div>
+        <MudText Align="Align.Center" Class="text-muted">
+            <div class="col-6 text-center mx-auto  pb-5">
+                Anda belum memiliki data pengajuan pensiun yang dilaksanakan. Jika anda menginginkan pengajuan pensiun silakan klik tombol "Buat Pengajuan Pensiun".
+            </div>
+            <div class="col-8 text-center mx-auto">
+                <MudButton Variant="Variant.Filled" OnClick="NavigateToFormPengajuan" Color="Color.Warning">
+                    Buat Pengajuan Pensiun
+                </MudButton>
+            </div>
+        </MudText>
+    </div>
+}
+else
+{
+    <MudPaper Elevation="0" Class="py-5 px-7_5 border-custom">
+        <div class="d-flex flex-md-row flex-column gap-4 mb-5">
+            <div class="d-flex flex-0">
+                <div>
+                    <MudText Typo="Typo.h6">Daftar Pengajuan Pensiun</MudText>
+                    <MudText Class="text-muted">Total @_TotalData Daftar Pengajuan</MudText>
+                </div>
+            </div>
+            <div class="d-flex flex-auto align-end justify-content-end">
+                <MudButton Variant="Variant.Filled" Color="Color.Success" Href="/PengajuanPensiun/Form" DropShadow="false">Buat Pengajuan Pensiun</MudButton>
+            </div>
+            <div class="d-flex flex-auto align-end">
+                <MudTextField @bind-Value="_FilterSearch" Class="m-0" Placeholder="Nama Member, NPWP, No Telp, Email" Immediate="true" OnKeyUp="FilterSearchKeyPress" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable OnClearButtonClick="@(_ => _TableBenefitPayment.ReloadServerData())" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" />
+            </div>
+
+            <div class="d-flex flex-0 align-end">
+                <MudSelect T="FilterSelect" @bind-Value="@_FilterStatusSelected" ToStringFunc="@(_ => _ == null ? null : _.Value)" SelectedValuesChanged="@(_ => _TableBenefitPayment.ReloadServerData())" Class="m-0"
+                           Label="Status" Variant="Variant.Outlined" Dense="true" Margin="Margin.Dense">
+
+                    @foreach (var item in _FilterStatusItems)
+                    {
+                        <MudSelectItem Value="@item" />
+                    }
+                </MudSelect>
+            </div>
+        </div>
+
+        <div class="position-relative">
+            <MudDataGrid @ref="_TableBenefitPayment" T="TableRowWrapper<BenefitPaymentResponse>" ServerData="ListBenefitPayment"
+                         SortMode="SortMode.Single" ColumnResizeMode="ResizeMode.Column"
+                         Striped="true" Hover="true" Dense="true" Elevation="0" HeaderClass="text-muted text-transform-uppercase">
+                <Columns>
+                    <PropertyColumn Property="_ => _.No" Title="No" Sortable="false" StickyLeft="true" />
+                    @* <PropertyColumn Property="_ => _.Data." Title="No Dokumen" /> *@
+                    <TemplateColumn Title="Nama" SortBy="_ => _.Data.Name">
+                        <CellTemplate>
+                            <p>@((MarkupString)context.Item.Data.Name)</p>
+                        </CellTemplate>
+                    </TemplateColumn>
+                    <TemplateColumn Title="No NPWP" SortBy="_ => _.Data.Tin">
+                        <CellTemplate>
+                            <p>@((MarkupString)context.Item.Data.Tin)</p>
+                        </CellTemplate>
+                    </TemplateColumn>
+                    <PropertyColumn Property="_ => _.Data.FormDate" Title="Tanggal Formulir" Format="dd MMMM yyyy" />
+                    <PropertyColumn Property="_ => _.Data.TransactionDate" Title="Tanggal Transaksi" Format="dd MMMM yyyy" />
+                    <TemplateColumn HeaderClass="text-center" CellClass="text-center" Title="Status" Sortable="false">
+                        <CellTemplate>
+                            @((MarkupString)context.Item.Data.Status.ToBadgeFormat())
+                        </CellTemplate>
+                    </TemplateColumn>
+                    <TemplateColumn HeaderClass="text-center" CellClass="text-center" Title="Aksi" Sortable="false" StickyRight="true">
+                        <CellTemplate>
+                            <MudMenu Dense="true" Size="Size.Small" Variant="Variant.Filled" Icon="@Icons.Material.Filled.MoreHoriz" Color="Color.Surface" DropShadow="false" PopoverClass="mud-elevation-1">
+                                <MudMenuItem Icon="@Icons.Material.Filled.Edit" IconColor="Color.Info" Href="@($"/PengajuanPensiun/Form/{context.Item.Data.Id}")">Edit</MudMenuItem>
+                            </MudMenu>
+                        </CellTemplate>
+                    </TemplateColumn>
+                </Columns>
+
+                <NoRecordsContent>
+                    <MudText Align="Align.Center">Data Tidak Ada!</MudText>
+                </NoRecordsContent>
+
+                <PagerContent>
+                    <MudDataGridPager PageSizeOptions="StaticMethod.GetPageSize()" />
+                </PagerContent>
+            </MudDataGrid>
+
+            <MudOverlay @bind-Visible="_TableIsLoading" LightBackground="true" Absolute="true">
+                <MudProgressCircular Color="Color.Primary" Size="Size.Medium" Indeterminate="true" />
+            </MudOverlay>
+        </div>
+    </MudPaper>
+}

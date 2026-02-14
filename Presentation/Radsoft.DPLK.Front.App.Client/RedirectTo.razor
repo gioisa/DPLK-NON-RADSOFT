@@ -1,0 +1,23 @@
+﻿
+@code {
+    protected override void OnInitialized()
+    {
+        if (Target == "Login")
+        {
+            // var uri = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
+            // uri = string.IsNullOrWhiteSpace(uri) ? "/" : uri;
+
+            // NavigationManager.NavigateTo($"Account/Login?redirect={uri}", forceLoad: true);
+            NavigationManager.NavigateTo($"Account/Login", forceLoad: true);
+        }
+        else if (Target == "UnAuthorized")
+        {
+            NavigationManager.NavigateTo("UnAuthorized", true);
+        }
+    }
+
+    [Inject]
+    private NavigationManager NavigationManager { get; set; }
+    [Parameter]
+    public string Target { get; set; }
+}

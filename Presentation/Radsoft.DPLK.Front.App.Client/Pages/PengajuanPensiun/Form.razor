@@ -1,0 +1,52 @@
+﻿@page "/PengajuanPensiun/Form"
+@page "/PengajuanPensiun/Form/{BenefitPaymentId}"
+@using Radsoft.DPLK.Front.App.Client.Pages.PengajuanPensiun.Component
+
+<PageTitle>DPLK - Formulir Pengajuan Pensiun</PageTitle>
+
+<CascadingValue Value="this">
+    <MudOverlay @bind-Visible="_IsLoading" LightBackground="true" Absolute="false" ZIndex="9999">
+        <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+    </MudOverlay>
+
+    <MudPaper Elevation="0" Class="pb-5 pt-7_5 px-7_5 border-custom border-bottom-0 fixed-header">
+        <MudContainer MaxWidth="MaxWidth.Large" Class="p-0">
+            <div class="d-flex flex-md-row flex-column gap-4 justify-space-between">
+                <div class="d-flex flex-0">
+                    <div>
+                        <MudText Class="text-muted">Dana Pensiun Lembaga Keuangan</MudText>
+                        <MudText Class="fw-bold font-size-24px">Formulir Pembayaran Manfaat Peserta - DPLK @SectionTitle()</MudText>
+                    </div>
+                </div>
+
+                <div class="d-flex align-center gap-3">
+                    <MudIconButton Icon="@Icons.Material.Filled.Home" Variant="Variant.Outlined" DropShadow="false" Disabled="_IsLoading" Href="/PengajuanPensiun" />
+                    <MudButton Variant="Variant.Outlined" Disabled="_IsLoading" OnClick="Back" DropShadow="false">Kembali</MudButton>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Save" DropShadow="false" Disabled="_IsLoading">@(_ActiveTabIndex == 3 ? "Selesai & Submit" : "Simpan & Lanjutkan")</MudButton>
+                </div>
+            </div>
+        </MudContainer>
+    </MudPaper>
+
+    <MudTabs @bind-ActivePanelIndex="_ActiveTabIndex"
+                TabHeaderClass="box-shadow-custom border-custom border-top-0 tab-container tab-container-maxwidth-lg fixed-header-tab"
+                PanelClass="pt-7_5 mud-container mud-container-maxwidth-lg p-0 margin-top-30px"
+                TabPanelClass="text-transform-initital">
+
+        <MudTabPanel Text="Informasi Pribadi" Disabled="_IsLoading">
+            <FormInformasi @ref="_FormInformasi"/>
+        </MudTabPanel>
+
+        <MudTabPanel Text="Data Penerima & Informasi Pembayaran Manfaat" Disabled="(_IsLoading || !IdBenefitPayment.HasValue)">
+            <FormPenerimaPembayaranManfaat @ref="_FormPenerimaPembayaranManfaat"/>
+        </MudTabPanel>
+
+        <MudTabPanel Text="Upload Dokumen" Disabled="(_IsLoading || !IdBenefitPayment.HasValue)">
+           <FormUploadDokumen @ref="_FormUploadDokumen" />
+        </MudTabPanel>
+
+        <MudTabPanel Text="Konfirmasi" Disabled="(_IsLoading || !IdBenefitPayment.HasValue)">
+            <FormKonfirmasi @ref="_FormKonfirmasi" />
+        </MudTabPanel>
+    </MudTabs>
+</CascadingValue>

@@ -1,0 +1,214 @@
+﻿<MudForm @ref="_Form" @bind-IsValid="@_FormIsValid" Class="position-relative">
+    <MudOverlay @bind-Visible="_FormIsLoading" LightBackground="true" Absolute="true">
+        <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+    </MudOverlay>
+
+    <MudPaper Elevation="0" Class="p-7_5 border-custom mb-5 rounded-1 mt-2">
+        <div class="mb-3">
+            <MudText Class="fw-bold font-size-21_5px">Informasi Pribadi</MudText>
+            <MudText Class="text-muted">Keseluruhan Informasi data peserta, harap lengkapi jika data tidak sesuai</MudText>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-6 col-sm-12 mb-3">
+                <SignMandatory Text="No SK Pensiun / PHK"/>
+                <MudTextField @bind-Value="_InfoRequest.RetirementDecreeNumber" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Counter="200" MaxLength="200"  />
+            </div>
+
+            <div class="col-lg-6 col-sm-12 mb-3">
+                <SignMandatory Text="Tgl SK Pensiun / PHK"/>
+                <MudDatePicker Date="@_InfoRequest.RetirementDecreeDate" DateChanged="OnTglSKChange" Variant="Variant.Outlined" PickerVariant="PickerVariant.Dialog" Margin="Margin.Dense" DateFormat="dd MMMM yyyy" Placeholder="Select Date" Required="true" RequiredError="This Field is required!" />
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-6 col-sm-12 mb-3">
+                <SignMandatory Text="Tanggal Formulir"/>
+                <MudDatePicker @bind-Date="_InfoRequest.FormDate" Variant="Variant.Outlined" PickerVariant="PickerVariant.Dialog" Margin="Margin.Dense" DateFormat="dd MMMM yyyy" Placeholder="Select Date" Required="true" RequiredError="This Field is required!" />
+            </div>
+
+            <div class="col-lg-6 col-sm-12 mb-3">
+                <SignMandatory Text="Tanggal Transaksi"/>
+                <MudDatePicker Date="@_InfoRequest.TransactionDate" DateChanged="@TransactionDateChanged" Variant="Variant.Outlined" PickerVariant="PickerVariant.Dialog" Margin="Margin.Dense" DateFormat="dd MMMM yyyy" Placeholder="Select Date" Required="true" RequiredError="This Field is required!" />
+            </div>
+        </div>
+
+        <MudDivider Class="my-3 opacity-50" />
+
+        <div class="d-flex flex-md-row flex-column gap-5 mt-5">
+            <div class="@(_form.IdBenefitPayment == Guid.Empty ? "flex-0" : "flex-1")">
+                <SignMandatory Text="Produk" />
+                <MudAutocomplete T="ProductResponse" Variant="Variant.Outlined" Dense="true" Margin="Margin.Dense" Placeholder="Pilih atau Cari Data"
+                                 Value="_ProductSelectedItem" ValueChanged="ProductChanged" SearchFunc="SearchProduct" ToStringFunc="@(_ => _ == null ? null : $"{_.Code} - {_.Name}")"
+                                 MaxItems="10" ShowProgressIndicator="true" ResetValueOnEmptyText="true"
+                                 Required="true" RequiredError="Product is required!" OnlyValidateIfDirty="true" Clearable Disabled="@(_form.IdBenefitPayment != Guid.Empty)">
+                    <MoreItemsTemplate>
+                        <MudText Align="Align.Center" Class="px-4 py-1 font-size-10pt">
+                            Hanya 10 data pertama yang ditampilkan. Harap lakukan pencarian jika data yang diharapkan tidak tampil.
+                        </MudText>
+                    </MoreItemsTemplate>
+                </MudAutocomplete>
+            </div>
+
+            <div class="flex-auto">
+                <SignMandatory Text="Tipe Pengajuan Pensiun Sebelumnya " />
+                <MudTextField @bind-Value="_InfoRequest.PreviousRetirementType" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense"  Disabled/>
+            </div>
+
+            @if (_LoggedUser != null && _LoggedUser.ParticipantType == ParticipantType.Group && _LoggedUser.IsPic)
+            {
+                <div class="flex-auto">
+                    <SignMandatory Text="Member" />
+                    <MudTextField T="string" Value="@(_ParticipantGroupMemberReference?.Name ?? string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" Class="cursor-pointer" Placeholder="Pilih Member"
+                                  Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Filled.Search" OnAdornmentClick="ShowDialogReferenceMember" @onclick="ShowDialogReferenceMember"
+                                  Clearable="true" OnClearButtonClick="@(_ => OnClearReferenceMember(true))" />
+                </div>
+            }
+
+        </div>
+    </MudPaper>
+</MudForm>
+
+<MudExpansionPanels Class="mb-6" Elevation="0">
+    <MudExpansionPanel Class="border-custom rounded-1" Gutters="true" Expanded="true">
+        <TitleContent>
+            <div class="d-flex align-center gap-2">
+                <MudIcon Icon="@IconsExtension.UserLine" Color="Color.Dark" Size="Size.Small" />
+                <MudText Class="fw-semibold" Inline="true">Data Pribadi</MudText>
+            </div>
+        </TitleContent>
+        <ChildContent>
+            <MudDivider Class="opacity-50 mb-5" />
+            <section class="position-relative">
+                <MudOverlay @bind-Visible="_IsLoading" LightBackground="true" Absolute="true">
+                    <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+                </MudOverlay>
+                <section class="mb-5">
+                    <div class="row">
+                        <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                            <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Nama</MudText>
+                            <MudText Class="fw-semibold flex-1">@_Nama</MudText>
+                        </div>
+
+                        <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                            <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Nomor Kepesertaan</MudText>
+                            <MudText Class="fw-semibold flex-1">-</MudText>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                            <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">No NPWP</MudText>
+                            <MudText Class="fw-semibold flex-1">@_NoNpwp</MudText>
+                        </div>
+
+                        <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                            <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Nama Perusahaan</MudText>
+                            <MudText Class="fw-semibold flex-1">@_NamaPerusahaan</MudText>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                            <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Email</MudText>
+                            <MudText Class="fw-semibold flex-1">@_Email</MudText>
+                        </div>
+
+                        <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                            <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Umur</MudText>
+                            <MudText Class="fw-semibold flex-1">@_Umur</MudText>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                            <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Tanggal Mulai Kerja</MudText>
+                            <MudText Class="fw-semibold flex-1">@_TglMulaiKerja</MudText>
+                        </div>
+
+                        <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                            <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Masa Kerja</MudText>
+                            <MudText Class="fw-semibold flex-1">@_MasaKerja</MudText>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6 col-sm-12 d-flex align-items-center mb-3">
+                            <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-2">
+                                Jenis Manfaat Pensiun
+                            </MudText>
+
+                            <div class="flex-1">
+                                <MasterValue @ref="_PensionBenefitTypeElement" Type="MasterValueType.PensionBenefitType" Value="_PensionBenefitTypeSelectedItem" ValueChanged="PensionBenefitTypeChanged" />
+                            </div>
+                        </div>
+
+
+                        <div class="col-lg-6 col-sm-12 d-flex align-items-center mb-3">
+                            <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Status Perkawinan Peserta</MudText>
+                            <div class="flex-1">
+                                <MasterValue @ref="_MaritalStatusElement" Type="MasterValueType.MaritalStatus" @bind-Value="_MaritalStatusSelectedItem" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-5">
+                        <div class="col-12 d-flex flex-md-row flex-column mb-3">
+                            <MudText Class="fw-semibold colon-mark flex-1 mr-1">Alamat Lengkap (Sesuai dengan Tanda Pengenal)</MudText>
+                        </div>
+                    </div>
+                    <MudDivider Class="opacity-50 mb-4" />
+                    <div class="row">
+                        <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                            <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Alamat Lengkap</MudText>
+                            <MudText Class="fw-semibold flex-1">@_AlamatLengkap</MudText>
+                        </div>
+
+                        <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                            <div class="col-lg-4 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">RT</MudText>
+                                <MudText Class="fw-semibold flex-1">@_Rt</MudText>
+                            </div>
+                            <div class="col-lg-4 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">RW</MudText>
+                                <MudText Class="fw-semibold flex-1">@_Rw</MudText>
+                            </div>
+                            <div class="col-lg-4 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                                <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Kode POS</MudText>
+                                <MudText Class="fw-semibold flex-1">@_KodePos</MudText>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                            <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Kelurahan</MudText>
+                            <MudText Class="fw-semibold flex-1">@_Kelurahan</MudText>
+                        </div>
+
+                        <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                            <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Kecataman</MudText>
+                            <MudText Class="fw-semibold flex-1">@_Kecamatan</MudText>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                            <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Kota/Kotamadya</MudText>
+                            <MudText Class="fw-semibold flex-1">@_Kota</MudText>
+                        </div>
+
+                        <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                            <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Provinsi</MudText>
+                            <MudText Class="fw-semibold flex-1">@_Provinsi</MudText>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                            <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">No Handphone</MudText>
+                            <MudText Class="fw-semibold flex-1">@_NoHp</MudText>
+                        </div>
+
+                        <div class="col-lg-6 col-sm-12 d-flex flex-md-row flex-column mb-3">
+                            <MudText Class="fw-semibold text-muted colon-mark flex-1 mr-1">Telp Rumah</MudText>
+                            <MudText Class="fw-semibold flex-1">@_Telp</MudText>
+                        </div>
+                    </div>
+                </section>
+            </section>
+        </ChildContent>
+    </MudExpansionPanel>
+</MudExpansionPanels>

@@ -1,0 +1,32 @@
+﻿<MudDialog Class="mud-dialog-custom">
+    <DialogContent>
+        <MudOverlay @bind-Visible="_DialogIsLoading" LightBackground="true">
+            <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+        </MudOverlay>
+
+        <MudForm @ref="_Form" @bind-IsValid="@_FormIsValid" Class="position-relative">
+            <div class="mb-3">
+                <SignMandatory Text="Judul" />
+                <MudTextField Placeholder="Judul" @bind-Value="_Request.Title" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Counter="150" MaxLength="150" Clearable />
+            </div>
+
+            <div class="mb-3">
+                <SignMandatory Text="Konten" />
+                <MudTextField Placeholder="Konten" @bind-Value="_Request.Content" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Counter="1000" MaxLength="1000" Lines="4" Clearable />
+            </div>
+
+            <div>
+                <MudText>Berlaku Sampai</MudText>
+                <MudDatePicker @bind-Date="_Request.ExpiredAt" Variant="Variant.Outlined" PickerVariant="PickerVariant.Dialog" Margin="Margin.Dense" DateFormat="dd MMMM yyyy" Placeholder="Select Date" MinDate="@(DateTime.Now)" Clearable/>
+            </div>
+        </MudForm>
+    </DialogContent>
+
+    <DialogActions>
+        @if (!_DialogIsLoading)
+        {
+            <MudButton StartIcon="@Icons.Material.Filled.Cancel" Variant="Variant.Filled" Color="Color.Error" Size="Size.Small" DropShadow="false" OnClick="@(_ => _MudDialog.Cancel())">Cancel</MudButton>
+            <MudButton StartIcon="@Icons.Material.Filled.Save" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" DropShadow="false" OnClick="Save">Save</MudButton>
+        }
+    </DialogActions>
+</MudDialog>

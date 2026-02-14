@@ -1,0 +1,119 @@
+﻿<MudDialog ContentClass="mb-5">
+    <DialogContent>
+        @if (CurrentStep == "Initial")
+        {
+            <a @onclick="() => ShowNotRegistered()" class="d-flex border-1 border-dotted gap-4 align-center p-5 rounded cursor-pointer"
+               style="width: 100% !important;">
+                <div>
+                    <MudIcon Icon="@Icons.Material.Outlined.NoAccounts" Color="Color.Tertiary" Size="Size.Large" Class="icon-size-xl" />
+                </div>
+                <div>
+                    <MudText Typo="Typo.h6">Belum Terdaftar</MudText>
+                    <MudText Class="text-muted">Anda belum terdaftar sebagai partisipan DPLK</MudText>
+                </div>
+            </a>
+            <a @onclick="() => ShowRegistered()" class="d-flex border-1 border-dotted gap-4 align-center p-5 rounded cursor-pointer mt-3"
+               style="width: 100% !important;">
+                <div>
+                    <MudIcon Icon="@Icons.Material.Outlined.AccountCircle" Color="Color.Success" Size="Size.Large" Class="icon-size-xl" />
+                </div>
+                <div>
+                    <MudText Typo="Typo.h6">Sudah Terdaftar</MudText>
+                    <MudText Class="text-muted">Apakah anda sudah terdaftar sebagai partisipan DPLK</MudText>
+                </div>
+            </a>
+
+        }
+        else if (CurrentStep == "NotRegistered")
+        {
+            <div>
+                <MudText Typo="Typo.h6">Pilih Jenis DPLK</MudText>
+                <MudText Class="text-muted">Jika anda memerlukan lebih banyak info, silahkan klik link ini <a class="text-primary">FAQ</a></MudText>
+            </div>
+            <a href="/Account/NewRegistrationIndividu" class="d-flex border-1 border-dotted gap-4 align-center p-5 rounded cursor-pointer"
+               style="width: 100% !important;">
+                <div>
+                    <MudIcon Icon="@Icons.Material.Outlined.AccountCircle" Color="Color.Tertiary" Size="Size.Large" />
+                </div>
+                <div>
+                    <MudText Typo="Typo.h6">DPLK Individu</MudText>
+                    <MudText Class="text-muted">Pendaftaran Yang Dilakukan secara Individu</MudText>
+                </div>
+            </a>
+
+            <a href="/Account/NewRegistrationCompany" class="d-flex border-1 border-dotted gap-4 align-center p-5 rounded cursor-pointer mt-3"
+               style="width: 100% !important;">
+                <div>
+                    <MudIcon Icon="@Icons.Material.Outlined.Groups" Color="Color.Tertiary" Size="Size.Large" />
+                </div>
+                <div>
+                    <MudText Typo="Typo.h6">DPLK Perusahaan</MudText>
+                    <MudText Class="text-muted">Pendaftaran Secara Kumpulan Oleh Perusahaan</MudText>
+                </div>
+            </a>
+            <div class="mt-4">
+                <MudButton OnClick="() => BackToInitial()">Kembali</MudButton>
+            </div>
+        }
+        else if (CurrentStep == "Registered")
+        {
+            <div>
+                <MudText Typo="Typo.h6">Pilih Jenis DPLK</MudText>
+                <MudText Class="text-muted">Jika anda memerlukan lebih banyak info, silahkan klik link ini <a class="text-primary">FAQ</a></MudText>
+            </div>
+            <a href="/Account/Registration" class="d-flex border-1 border-dotted gap-4 align-center p-5 rounded cursor-pointer"
+               style="width: 100% !important;">
+                <div>
+                    <MudIcon Icon="@Icons.Material.Outlined.AccountCircle" Color="Color.Tertiary" Size="Size.Large" />
+                </div>
+                <div>
+                    <MudText Typo="Typo.h6">DPLK Individu</MudText>
+                    <MudText Class="text-muted">Pendaftaran Yang Dilakukan secara Individu</MudText>
+                </div>
+            </a>
+
+            <a @onclick="() => ShowMemberType()" class="d-flex border-1 border-dotted gap-4 align-center p-5 rounded cursor-pointer mt-3"
+               style="width: 100% !important;">
+                <div>
+                    <MudIcon Icon="@Icons.Material.Outlined.Groups" Color="Color.Tertiary" Size="Size.Large" />
+                </div>
+                <div>
+                    <MudText Typo="Typo.h6">DPLK Perusahaan</MudText>
+                    <MudText Class="text-muted">Pendaftaran Secara Kumpulan Oleh Perusahaan</MudText>
+                </div>
+            </a>
+            <div class="mt-4">
+                <MudButton OnClick="() => BackToInitial()">Kembali</MudButton>
+            </div>
+        }
+        else if (CurrentStep == "AsCompany")
+        {
+            <div>
+                <MudText Typo="Typo.h6">Pilih Tipe Member</MudText>
+                <MudText Class="text-muted">Jika anda memerlukan lebih banyak info, silahkan klik link ini <a class="text-primary">FAQ</a></MudText>
+            </div>
+            <a href="/Account/RegistrationCompany" class="d-flex border-1 border-dotted gap-4 align-center p-5 rounded cursor-pointer mt-3"
+               style="width: 100% !important;">
+                <div>
+                    <MudIcon Icon="@Icons.Material.Outlined.Groups" Color="Color.Tertiary" Size="Size.Large" />
+                </div>
+                <div>
+                    <MudText Typo="Typo.h6">PIC</MudText>
+                </div>
+            </a>
+
+            <a href="/Account/RegistrationCompanyMember" class="d-flex border-1 border-dotted gap-4 align-center p-5 rounded cursor-pointer mt-3"
+               style="width: 100% !important;">
+                <div>
+                    <MudIcon Icon="@Icons.Material.Outlined.Groups" Color="Color.Tertiary" Size="Size.Large" />
+                </div>
+                <div>
+                    <MudText Typo="Typo.h6">Member</MudText>
+                </div>
+            </a>
+            <div class="mt-4">
+                <MudButton OnClick="() => BackToPrevious()">Kembali</MudButton>
+            </div>
+        }
+    </DialogContent>
+</MudDialog>

@@ -1,0 +1,17 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace Radsoft.DPLK.Front.Core.Model;
+
+public partial class GroupParticipantMemberRiskProfileRequest
+{
+	public long? CoreGroupParticipantMemberId { get; set; }
+	public long? CoreGroupParticipantMemberRiskProfileId { get; set; }
+	[Required]
+	public DateTime Date { get; set; }
+	[Required]
+	public Guid GroupParticipantMemberId { get; set; }
+	public string ProfileName { get; set; }
+	public int? TotalScore { get; set; }
+
+}
+

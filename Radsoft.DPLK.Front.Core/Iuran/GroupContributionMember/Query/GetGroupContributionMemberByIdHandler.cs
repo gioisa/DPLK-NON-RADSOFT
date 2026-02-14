@@ -1,0 +1,54 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace Radsoft.DPLK.Front.Core.Query;
+
+public class GetGroupContributionMemberByIdRequest : IRequest<ObjectResponse<GroupContributionMemberResponse>>
+{
+    [Required]
+    public Guid Id { get; set; }
+}
+
+internal class GetGroupContributionMemberByIdHandler : IRequestHandler<GetGroupContributionMemberByIdRequest, ObjectResponse<GroupContributionMemberResponse>>
+{
+    private readonly ILogger _Logger;
+    private readonly IMapper _Mapper;
+    private readonly IUnitOfWork<ApplicationDBContext> _Context;
+
+    public GetGroupContributionMemberByIdHandler(
+        ILogger<GetGroupContributionMemberByIdHandler> logger,
+        IMapper mapper,
+        IUnitOfWork<ApplicationDBContext> context
+        )
+    {
+        _Logger = logger;
+        _Mapper = mapper;
+        _Context = context;
+    }
+
+    public async Task<ObjectResponse<GroupContributionMemberResponse>> Handle(GetGroupContributionMemberByIdRequest request, CancellationToken cancellationToken)
+    {
+        ObjectResponse<GroupContributionMemberResponse> result = new ObjectResponse<GroupContributionMemberResponse>();
+        try
+        {
+            var item = await _Context.Entity<Radsoft.DPLK.Front.Data.Model.GroupContributionMember>()
+                .Include(a => a.GroupParticipantMember)
+                .Where(d => d.GroupContributionMemberId == request.Id)
+                .AsNoTracking()
+                .FirstOrDefaultAsync();
+            if (item != null)
+            {
+                result.Data = _Mapper.Map<GroupContributionMemberResponse>(item);
+                result.OK();
+            }
+            else
+                result.NotFound($"Data Tidak Ditemukan");
+        }
+        catch (Exception ex)
+        {
+            _Logger.LogError(ex, "Failed Get Detail GroupContributionMember {request}", request.Id);
+            result.Error("Failed Get Detail GroupContributionMember", ex.Message);
+        }
+        return result;
+    }
+}
+

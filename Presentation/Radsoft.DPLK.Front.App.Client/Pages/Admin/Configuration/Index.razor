@@ -1,0 +1,15 @@
+﻿@page "/Admin/Configuration"
+
+@attribute [Authorize(Roles = "Administrator")]
+
+@using Radsoft.DPLK.Front.App.Client.Pages.Admin.Configuration.Component
+
+<MudTabs TabHeaderClass="px-7_5 box-shadow-custom border-custom mb-5" PanelClass="box-shadow-custom border-custom bg-white p-7_5" TabPanelClass="text-transform-initital">
+    <MudTabPanel Text="Email">
+        <Email />
+    </MudTabPanel>
+
+    <MudTabPanel Text="Account">
+        <Account />
+    </MudTabPanel>
+</MudTabs>

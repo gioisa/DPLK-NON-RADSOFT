@@ -1,0 +1,11 @@
+﻿namespace {{namespace}}.App.Client.Services;
+
+public interface I{{name}}Service
+{
+    Task<ObjectResponse<{{name}}Response>> Get({{primary_key_type}} id);
+    Task<ListResponse<{{name}}Response>> List(ListRequest request);
+    Task<StatusResponse> Add({{name}}Request request);
+    Task<StatusResponse> Edit({{primary_key_type}} id, {{name}}Request request);
+    Task<StatusResponse> Delete ({{primary_key_type}} id);
+    {{>master}}Task<StatusResponse> Active({{primary_key_type}} id, bool value);{{<master}}
+}

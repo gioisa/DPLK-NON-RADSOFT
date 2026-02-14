@@ -1,0 +1,129 @@
+<MudDialog Class="mud-dialog-custom" ContentClass="pb-0">
+    <DialogContent>
+        <div class="d-flex flex-md-row flex-column gap-4 mb-5">
+            <div class="d-flex flex-auto align-end">
+                <MudTextField @bind-Value="_FilterSearch" Placeholder="Cari Fund" DebounceInterval="250" OnDebounceIntervalElapsed="@(_ => _Table.ReloadServerData())" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable OnClearButtonClick="@(_ => _Table.ReloadServerData())" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" />
+            </div>
+        </div>
+
+        <section class="position-relative">
+            <MudOverlay @bind-Visible="_TableIsLoading" LightBackground="true" Absolute="true">
+                <MudProgressCircular Color="Color.Primary" Size="Size.Medium" Indeterminate="true" />
+            </MudOverlay>
+
+            <MudDataGrid @ref="_Table" T="TableRowWrapper<FundPositionResponse>" ServerData="GetDataTable"
+                         SortMode="SortMode.Single" ColumnResizeMode="ResizeMode.Column"
+                         Striped="true" Hover="true" Dense="true" Elevation="0" HeaderClass="text-muted text-transform-uppercase">
+
+                <Header>
+                    @if (!_IsIndividuMode)
+                    {
+                        <MudTh colspan="5"></MudTh>
+                        <MudTh colspan="3" Class="text-center">UNIT</MudTh>
+                        <MudTh colspan="3" Class="text-center">NILAI PEMBELIAN</MudTh>
+                        <MudTh colspan="3" Class="text-center">NILAI PASAR</MudTh>
+                        <MudTh colspan="3" Class="text-center">PENDAPATAN BELUM REALISASI</MudTh>
+                    }
+                </Header>
+                <Columns>
+                    <PropertyColumn Property="_ => _.No" Title="No" Sortable="false" StickyLeft="true" HeaderStyle="min-width: 60px !important;"  />
+                    <PropertyColumn Property="_ => _.Data.FundName" Title="Fund" StickyLeft="true" HeaderStyle="left: 60px !important;" CellStyle="left: 60px !important;"/>
+                    <PropertyColumn Property="_ => _.Data.SourceOfFundType.ToStringFormat()" Title="Sumber Iuran" StickyLeft="true" HeaderStyle="left: 100px !important;" CellStyle="left: 120px !important;"/>
+                    <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="Nav Amount" Sortable="false">
+                        <CellTemplate>
+                            @(context.Item.Data.Nav?.ToCurrencyFormat() ?? string.Empty)
+                        </CellTemplate>
+                    </TemplateColumn>
+                    <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="AVG Price" Sortable="false">
+                        <CellTemplate>
+                            @(context.Item.Data.AvgPrice?.ToCurrencyFormat() ?? string.Empty)
+                        </CellTemplate>
+                    </TemplateColumn>
+
+
+                    <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="Gabungan" Sortable="false" Hidden="@_IsIndividuMode">
+                        <CellTemplate>
+                            @((context.Item.Data.EmployerUnit + context.Item.Data.Unit)?.ToCurrencyFormat() ?? string.Empty)
+                        </CellTemplate>
+                    </TemplateColumn>
+                    <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="Perusahaan" Sortable="false" Hidden="@_IsIndividuMode">
+                        <CellTemplate>
+                            @(context.Item.Data.EmployerUnit?.ToCurrencyFormat() ?? string.Empty)
+                        </CellTemplate>
+                    </TemplateColumn>
+                    <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="@(_IsIndividuMode ? "UNIT" : "INDIVIDU")" Sortable="false">
+                        <CellTemplate>
+                            @(context.Item.Data.Unit?.ToCurrencyFormat() ?? string.Empty)
+                        </CellTemplate>
+                    </TemplateColumn>
+
+
+                    <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="Gabungan" Sortable="false" Hidden="@_IsIndividuMode">
+                        <CellTemplate>
+                            @($"Rp.{(context.Item.Data.EmployerAmount + context.Item.Data.Amount)?.ToCurrencyFormat(null, null)}" ?? string.Empty)
+                        </CellTemplate>
+                    </TemplateColumn>
+                    <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="Perusahaan" Sortable="false" Hidden="@_IsIndividuMode">
+                        <CellTemplate>
+                            @($"Rp.{context.Item.Data.EmployerAmount?.ToCurrencyFormat(null, null)}" ?? string.Empty)
+                        </CellTemplate>
+                    </TemplateColumn>
+                    <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="@(_IsIndividuMode ? "NILAI PEMBELIAN" : "INDIVIDU")" Sortable="false">
+                        <CellTemplate>
+                            @($"Rp.{context.Item.Data.Amount?.ToCurrencyFormat(null, null)}" ?? string.Empty)
+                        </CellTemplate>
+                    </TemplateColumn>
+
+
+                    <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="Gabungan" Sortable="false" Hidden="@_IsIndividuMode">
+                        <CellTemplate>
+                            @($"Rp.{(context.Item.Data.EmployerMarketValue + context.Item.Data.MarketValue)?.ToCurrencyFormat(null, null)}" ?? string.Empty)
+                        </CellTemplate>
+                    </TemplateColumn>
+                    <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="Perusahaan" Sortable="false" Hidden="@_IsIndividuMode">
+                        <CellTemplate>
+                            @($"Rp.{context.Item.Data.EmployerMarketValue?.ToCurrencyFormat(null, null)}" ?? string.Empty)
+                        </CellTemplate>
+                    </TemplateColumn>
+                    <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="@(_IsIndividuMode ? "NILAI PASAR" : "INDIVIDU")" Sortable="false">
+                        <CellTemplate>
+                            @($"Rp.{context.Item.Data.MarketValue?.ToCurrencyFormat(null, null)}" ?? string.Empty)
+                        </CellTemplate>
+                    </TemplateColumn>
+
+
+                    <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="Gabungan" Sortable="false" Hidden="@_IsIndividuMode">
+                        <CellTemplate>
+                            @($"Rp.{(context.Item.Data.EmployerUnrealized + context.Item.Data.Unrealized)?.ToCurrencyFormat(null, null)}" ?? string.Empty)
+                        </CellTemplate>
+                    </TemplateColumn>
+                    <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="Perusahaan" Sortable="false" Hidden="@_IsIndividuMode">
+                        <CellTemplate>
+                            @($"Rp.{context.Item.Data.EmployerUnrealized?.ToCurrencyFormat(null, null)}" ?? string.Empty)
+                        </CellTemplate>
+                    </TemplateColumn>
+                    <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="@(_IsIndividuMode ? "PENDAPATAN BELUM REALISASI" : "INDIVIDU")" Sortable="false">
+                        <CellTemplate>
+                            @($"Rp.{context.Item.Data.Unrealized?.ToCurrencyFormat(null, null)}" ?? string.Empty)
+                        </CellTemplate>
+                    </TemplateColumn>
+
+                    <TemplateColumn HeaderClass="text-center" CellClass="text-center" Title="Aksi" Sortable="false" StickyRight="true">
+                        <CellTemplate>
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" DropShadow="false" OnClick="@(_ => PilihData(context.Item.Data))">Pilih</MudButton>
+                        </CellTemplate>
+                    </TemplateColumn>
+                </Columns>
+
+                <NoRecordsContent>
+                    <MudText Align="Align.Center">Data Tidak Ada!</MudText>
+                </NoRecordsContent>
+
+                <PagerContent>
+                    <MudDataGridPager PageSizeOptions="StaticMethod.GetPageSize()" />
+                </PagerContent>
+            </MudDataGrid>
+        </section>
+    </DialogContent>
+</MudDialog>
+

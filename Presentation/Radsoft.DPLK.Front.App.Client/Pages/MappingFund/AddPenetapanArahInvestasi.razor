@@ -1,0 +1,409 @@
+﻿@page "/MappingFund/Add"
+
+<Microsoft.AspNetCore.Components.Sections.SectionContent SectionName="Toolbar">
+    <MudPaper Elevation="0" Width="100%" Class="pt-5 pb-3 border-custom border-left-0 border-top-0 border-right-0">
+        <div class="app-container container-xxl d-flex flex-column gap-5">
+            <div class="d-flex flex-md-row flex-column justify-space-between align-items-center">
+                <div>
+                    <MudText Class="fw-semibold">
+                        <span class="text-primary">Home</span>
+                        / <span class="text-primary">Penetapan Arahan Investasi</span> /
+                        <span class="text-muted">
+                             Individu
+                        </span>
+                    </MudText>
+                </div>
+            </div>
+            <div class="d-flex justify-content-between">
+                <MudText Typo="Typo.h6">Penetapan Arah Investasi - Individu</MudText>
+                <div>
+                    <MudButton Variant="Variant.Outlined" OnClick="NavigateToMappingFund" Disabled="@_FormIsLoading">Kembali</MudButton>
+                    <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick="SubmitForm" Disabled="@_FormIsLoading">Simpan</MudButton>
+                </div>
+            </div>
+        </div>
+    </MudPaper>
+</Microsoft.AspNetCore.Components.Sections.SectionContent>
+
+<MudPaper Elevation="0" Width="100%" Class="p-5 border-custom2 mb-5">
+    <MudForm @ref="_Form" @bind-IsValid="@_FormIsValid">
+        <div class="row">
+            <div class="col-lg-4 col-sm-12 mb-3">
+                <SignMandatory Text="Produk" />
+                <MudAutocomplete T="ProductResponse" Variant="Variant.Outlined" Dense="true" Margin="Margin.Dense" Placeholder="Pilih atau Cari Data"
+                                 @bind-Value="_SelectedProduct" SearchFunc="SearchProduct" ToStringFunc="@(_ => _ == null ? null : $"{_.Code} - {_.Name}")"
+                                 MaxItems="10" ShowProgressIndicator="true" ResetValueOnEmptyText="true"
+                                 Required="true" RequiredError="Product is required!" OnlyValidateIfDirty="true" Clearable>
+                    <MoreItemsTemplate>
+                        <MudText Align="Align.Center" Class="px-4 py-1 font-size-10pt">
+                            Hanya 10 data pertama yang ditampilkan. Harap lakukan pencarian jika data yang diharapkan tidak tampil.
+                        </MudText>
+                    </MoreItemsTemplate>
+                </MudAutocomplete>
+            </div>
+
+            <div class="col-lg-4 col-sm-12 mb-3">
+                <SignMandatory Text="Tanggal Efektif" />
+                <MudDatePicker @bind-Date="TanggalEfektifForm"
+                                 Variant="Variant.Outlined"
+                                 Margin="Margin.Dense"
+                                 Required="true"
+                                 RequiredError="This is required!"
+                                 Clearable />
+            </div>
+
+            <div class="col-lg-4 col-sm-12 mb-3">
+                <SignMandatory Text="Nama Peserta" />
+                    <MudTextField Value="@_ParticipantInfo.Name"
+                                  Variant="Variant.Outlined"
+                                  Margin="Margin.Dense"
+                                  Disabled="true"
+                                  ReadOnly="true" />
+            </div>
+        </div>
+    </MudForm>
+</MudPaper>
+
+@* Card Fund *@
+<MudPaper Elevation="0" Width="100%" Class="p-5 border-custom2 mb-5">
+    <div class="mb-4">
+        <MudText Typo="Typo.h6" Class="d-flex align-center">
+            <MudIcon Icon="@Icons.Material.Outlined.Person" Class="mr-2" />
+            Fund
+        </MudText>
+        <MudDivider Class="mt-2" />
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-lg-5 col-md-5 col-sm-12">
+            <SignMandatory Text="Fund" />
+            <MudTextField 
+                Value="@(_FundReference != null ? $"{_FundReference.Name} - {(_FundReference.Currency?.Value ?? string.Empty)} - {(_FundReference.RiskAppetite?.Value ?? string.Empty)}" : string.Empty)" 
+                Variant="Variant.Outlined" 
+                Margin="Margin.Dense" 
+                ReadOnly="true" 
+                Disabled="@_IsMemberMode"
+                Class="cursor-pointer"
+                Adornment="Adornment.End" 
+                AdornmentIcon="@Icons.Material.Filled.Search" 
+                OnAdornmentClick="@(_ => ShowDialogReferenceFund(false))" @onclick="@(_ => ShowDialogReferenceFund(false))"
+                Required="@(!_IsMemberMode)" 
+                RequiredError="This Field is required!" 
+                OnlyValidateIfDirty="true" 
+                Clearable 
+                OnClearButtonClick="@(_ => OnClearReferenceFund(false))"  />
+        </div>
+
+        <div class="col-lg-3 col-md-3 col-sm-12">
+            <SignMandatory Text="Persentase" />
+            <div class="d-flex gap-2">
+               <MudTextField Value="@_Percentage"
+                      ValueChanged="@((decimal? value) => OnPercentageChanged(value))"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense"
+                      Disabled="@_IsMemberMode"
+                      Required="@(!_IsMemberMode)"
+                      RequiredError="This is required!"
+                      OnlyValidateIfDirty="true"
+                      Adornment="Adornment.End"
+                      AdornmentText="%" 
+                      Counter="3" 
+                      MaxLength="3"
+                      Error="@(!string.IsNullOrEmpty(_PercentageError))"
+                      ErrorText="@_PercentageError"
+                      Clearable />
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-4 col-sm-12 mb-3 my-auto">
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Warning"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       OnClick="AddFund"
+                       Disabled="@(_IsMemberMode || _TotalPercentage >= 100)"
+                       Class="mt-1">
+                Tambah Data
+            </MudButton>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <MudText Typo="Typo.h6" Class="d-flex align-center justify-space-between">
+            <span>
+                <MudIcon Icon="@Icons.Material.Filled.List" Class="mr-2" />
+                Fund List
+            </span>
+            <MudText Typo="Typo.body1" Class="text-primary fw-bold">
+                Total: @_TotalPercentage.ToString("F0")%
+            </MudText>
+        </MudText>
+        <MudDivider Class="mt-2" />
+    </div>
+
+    <div class="position-relative">
+        <MudDataGrid @ref="_TableFund" T="FundItem" Items="@_FundList"
+                     Striped="true" 
+                     Hover="true" 
+                     Dense="true" 
+                     Elevation="0" 
+                     HeaderClass="text-muted text-transform-uppercase">
+            <Columns>
+                <PropertyColumn Property="_ => _.No" Title="No" Sortable="false" />
+                <PropertyColumn Property="_ => _.Name" Title="Nama Fund" />
+                <PropertyColumn Property="_ => _.Description" Title="Deskripsi" />
+                <PropertyColumn Property="_ => _.Currency" Title="Mata Uang" />
+                <PropertyColumn Property="_ => _.Risk" Title="Resiko" />
+                <TemplateColumn Title="Persentase" Sortable="true">
+                    <CellTemplate>
+                        <MudText>@context.Item.Percentage.ToString("F0")%</MudText>
+                    </CellTemplate>
+                </TemplateColumn>
+                @if (!_IsMemberMode)
+                {
+                <TemplateColumn HeaderClass="text-center" CellClass="text-center" Title="Aksi" Sortable="false">
+                    <CellTemplate>
+                        <MudIconButton Icon="@Icons.Material.Filled.Edit" 
+                                       Variant="Variant.Filled" 
+                                       Color="Color.Info" 
+                                       Size="Size.Small"
+                                           OnClick="@(() => EditFund(context.Item))" />
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete" 
+                                           Variant="Variant.Filled" 
+                                           Color="Color.Error" 
+                                           Size="Size.Small"
+                                           OnClick="@(() => DeleteFund(context.Item))" />
+                        </CellTemplate>
+                    </TemplateColumn>
+                }
+            </Columns>
+
+            <NoRecordsContent>
+                <MudText Align="Align.Center">Data Tidak Ada!</MudText>
+            </NoRecordsContent>
+        </MudDataGrid>
+    </div>
+</MudPaper>
+
+@* Card Member - Hanya muncul untuk Perusahaan dan Member *@
+@if (_LoggedUser != null && _LoggedUser.ParticipantType == ParticipantType.Group)
+{
+    <MudPaper Elevation="0" Width="100%" Class="p-5 border-custom2 mb-5">
+        <div class="mb-4">
+            <MudText Typo="Typo.h6" Class="d-flex align-center">
+                <MudIcon Icon="@Icons.Material.Outlined.People" Class="mr-2" />
+                Member
+            </MudText>
+            <MudDivider Class="mt-2" />
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-lg-3 col-md-3 col-sm-12">
+                <SignMandatory Text="Member Doc" />
+                <MudTextField 
+                    Value="@(_SelectedMemberForFund != null ? $"{_SelectedMemberForFund.Name} - {_SelectedMemberForFund.Nip}" : string.Empty)" 
+                    Variant="Variant.Outlined" 
+                    Margin="Margin.Dense" 
+                    ReadOnly="true" 
+                    Disabled="@_IsMemberMode"
+                    Class="@(_IsMemberMode ? "" : "cursor-pointer")"
+                    Placeholder="Pilih Member"
+                    Adornment="Adornment.End" 
+                    AdornmentIcon="@Icons.Material.Filled.Search" 
+                    OnAdornmentClick="ShowDialogReferenceMember" 
+                    @onclick="ShowDialogReferenceMember"
+                    Required="@(!_IsMemberMode)" 
+                    RequiredError="This Field is required!" 
+                    OnlyValidateIfDirty="true" 
+                    Clearable="@(!_IsMemberMode)"
+                    OnClearButtonClick="@(_ => OnClearReferenceMember())"  />
+            </div>
+
+            <div class="col-lg-2 col-md-2 col-sm-12">
+                <SignMandatory Text="Tanggal Efektif" />
+                <MudDatePicker @bind-Date="TanggalEfektifMember"
+                                 Variant="Variant.Outlined"
+                                 Margin="Margin.Dense"
+                                 Required="true"
+                                 RequiredError="This is required!"
+                                 Clearable />
+            </div>
+
+            <div class="col-lg-3 col-md-3 col-sm-12">
+                <SignMandatory Text="Fund" />
+                <MudTextField 
+                    Value="@(_FundReferenceForMember != null ? $"{_FundReferenceForMember.Name} - {(_FundReferenceForMember.Currency?.Value ?? string.Empty)} - {(_FundReferenceForMember.RiskAppetite?.Value ?? string.Empty)}" : string.Empty)" 
+                    Variant="Variant.Outlined" 
+                    Margin="Margin.Dense" 
+                    ReadOnly="true" 
+                    Class="cursor-pointer"
+                    Adornment="Adornment.End" 
+                    AdornmentIcon="@Icons.Material.Filled.Search" 
+                    OnAdornmentClick="@(_ => ShowDialogReferenceFundMember())" 
+                    @onclick="@(_ => ShowDialogReferenceFundMember())"
+                    Required="true" 
+                    RequiredError="This Field is required!" 
+                    OnlyValidateIfDirty="true" 
+                    Clearable 
+                    OnClearButtonClick="@(_ => OnClearReferenceFundMember())"  />
+            </div>
+
+            <div class="col-lg-2 col-md-2 col-sm-12">
+                <SignMandatory Text="Persentase" />
+                <div class="d-flex gap-2">
+                   <MudTextField Value="@_PercentageMember"
+                          ValueChanged="@((decimal? value) => OnPercentageMemberChanged(value))"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense"
+                          Required="true"
+                          RequiredError="This is required!"
+                          OnlyValidateIfDirty="true"
+                          Adornment="Adornment.End"
+                          AdornmentText="%" 
+                          Counter="3" 
+                          MaxLength="3"
+                          Error="@(!string.IsNullOrEmpty(_PercentageMemberError))"
+                          ErrorText="@_PercentageMemberError"
+                          Clearable />
+                </div>
+            </div>
+
+            <div class="col-lg-2 col-md-2 col-sm-12 mb-3 my-auto">
+                @* Kondisi: Edit Mode atau Add Mode *@
+                @if (_EditingMemberRow != null && _EditingFundDetail != null)
+                {
+                    <MudButton Variant="Variant.Filled"
+                               Color="Color.Success"
+                               StartIcon="@Icons.Material.Filled.Check"
+                               OnClick="UpdateFundMember"
+                               Class="mt-1">
+                        Update
+                    </MudButton>
+                    <MudButton Variant="Variant.Outlined"
+                               Color="Color.Default"
+                               StartIcon="@Icons.Material.Filled.Cancel"
+                               OnClick="CancelEditFundMember"
+                               Class="mt-1">
+                        Cancel
+                    </MudButton>
+                }
+                else
+                {
+                    <MudButton Variant="Variant.Filled"
+                               Color="Color.Warning"
+                               StartIcon="@Icons.Material.Filled.Add"
+                               OnClick="AddFundMember"
+                               Class="mt-1">
+                        Tambah
+                    </MudButton>
+                }
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <MudText Typo="Typo.h6" Class="d-flex align-center">
+                <MudIcon Icon="@Icons.Material.Filled.List" Class="mr-2" />
+                Fund List
+            </MudText>
+            <MudDivider Class="mt-2" />
+        </div>
+
+        <div class="position-relative">
+            @* Kondisi: Data kosong atau ada data *@
+            @if (_MemberFundList == null || _MemberFundList.Count == 0)
+            {
+                <MudText Align="Align.Center">Data Tidak Ada!</MudText>
+            }
+            else
+            {
+                var pagedMemberList = _MemberFundList.Skip((_currentPageMember - 1) * 10).Take(10).ToList();
+                
+                <MudTable T="MemberFundRow" Items="@pagedMemberList" Hover="true" Striped="true" Dense="true" Elevation="0">
+                    <HeaderContent>
+                        <MudTh>No</MudTh>
+                        <MudTh>No Document</MudTh>
+                        <MudTh>Nama</MudTh>
+                        <MudTh>Tanggal Efektif</MudTh>
+                        <MudTh>Total Persentase</MudTh>
+                        <MudTh Style="text-align: center;">Aksi</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd DataLabel="No">@context.No</MudTd>
+                        <MudTd DataLabel="No Document">@context.DocumentNo</MudTd>
+                        <MudTd DataLabel="Nama">@context.Name</MudTd>
+                        <MudTd DataLabel="Tanggal Efektif">@(context.EffectiveDate?.ToString("dd MMMM yyyy") ?? "-")</MudTd>
+                        <MudTd DataLabel="Total Persentase">
+                            <MudText Class="text-primary fw-bold">@context.TotalPercentage.ToString("F0")%</MudText>
+                        </MudTd>
+                        <MudTd DataLabel="Aksi" Style="text-align: center;">
+                            <MudIconButton Icon="@(_expandedRows.Contains(context) ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)" 
+                                           Variant="Variant.Text" 
+                                           Color="Color.Primary" 
+                                           Size="Size.Small"
+                                           OnClick="@(() => ToggleRow(context))" />
+                        </MudTd>
+                    </RowTemplate>
+                    <ChildRowContent>
+                        @{
+                            var memberRow = context;
+                        }
+                        <MudTd colSpan="@{6}" Style="padding: 0; border: none;">
+                            <MudCollapse Expanded="@_expandedRows.Contains(memberRow)">
+                                <div class="p-4 border-custom border-left-0 border-top-0 border-right-0" style="background-color: #f5f5f5;">
+                                    <MudDataGrid T="MemberFundDetail" Items="@memberRow.Funds"
+                                                 Striped="true"
+                                                 Hover="true"
+                                                 Dense="true"
+                                                 Elevation="0"
+                                                 HeaderClass="text-muted text-transform-uppercase">
+                                        <Columns>
+                                            <PropertyColumn Property="_ => _.FundName" Title="Nama Fund" />
+                                            <PropertyColumn Property="_ => _.Description" Title="Deskripsi" />
+                                            <PropertyColumn Property="_ => _.Currency" Title="Mata Uang" />
+                                            <PropertyColumn Property="_ => _.Risk" Title="Resiko" />
+                                            <TemplateColumn Title="Persentase" Sortable="false">
+                                                <CellTemplate Context="fundDetail">
+                                                    <MudText>@fundDetail.Item.Percentage.ToString("F0")%</MudText>
+                                                </CellTemplate>
+                                            </TemplateColumn>
+                                            <TemplateColumn HeaderClass="text-center" CellClass="text-center" Title="Aksi" Sortable="false">
+                                                <CellTemplate Context="fundDetail">
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Edit" 
+                                                                   Variant="Variant.Filled" 
+                                                                   Color="Color.Info" 
+                                                                   Size="Size.Small"
+                                                                   OnClick="@(async () => await EditFundMember(memberRow, fundDetail.Item))" />
+                        <MudIconButton Icon="@Icons.Material.Filled.Delete" 
+                                       Variant="Variant.Filled" 
+                                       Color="Color.Error" 
+                                       Size="Size.Small"
+                                                                   OnClick="@(() => DeleteFundMember(memberRow, fundDetail.Item))" />
+                    </CellTemplate>
+                </TemplateColumn>
+            </Columns>
+
+            <NoRecordsContent>
+                <MudText Align="Align.Center">Data Tidak Ada!</MudText>
+            </NoRecordsContent>
+        </MudDataGrid>
+                                </div>
+                            </MudCollapse>
+                        </MudTd>
+                    </ChildRowContent>
+                </MudTable>
+
+                @* Kondisi: Pagination hanya muncul jika data lebih dari 10 *@
+                @if (_MemberFundList.Count > 10)
+                {
+                    <div class="d-flex justify-space-between align-center mt-4">
+                        <MudText Typo="Typo.body2" Class="text-muted">
+                            Menampilkan @((_currentPageMember - 1) * 10 + 1) - @(Math.Min(_currentPageMember * 10, _MemberFundList.Count)) dari @_MemberFundList.Count data
+                        </MudText>
+                        <MudPagination Count="@((int)Math.Ceiling(_MemberFundList.Count / 10.0))" 
+                                       Selected="@_currentPageMember" 
+                                       SelectedChanged="@((int page) => { _currentPageMember = page; StateHasChanged(); })" />
+                    </div>
+                }
+            }
+    </div>
+</MudPaper>
+}

@@ -1,0 +1,43 @@
+﻿<MudDialog Class="mud-dialog-custom" ContentClass="pb-0">
+    <DialogContent>
+        <div class="d-flex flex-md-row flex-column gap-4 mb-5">
+            <div class="d-flex flex-auto align-end">
+                <MudTextField @bind-Value="_FilterSearch" Class="mb-0" Placeholder="Nama, NIP, No.Telp, Email" DebounceInterval="350" OnDebounceIntervalElapsed="@(_ => _Table.ReloadServerData())" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable OnClearButtonClick="@(_ => _Table.ReloadServerData())" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" />
+            </div>
+        </div>
+
+        <div class="position-relative">
+            <MudDataGrid @ref="_Table" T="TableRowWrapper<GroupParticipantMemberResponse>" ServerData="GetDataTable"
+                         SortMode="SortMode.Single" ColumnResizeMode="ResizeMode.Column"
+                         Striped="true" Hover="true" Dense="true" Elevation="0" HeaderClass="text-muted text-transform-uppercase">
+                <Columns>
+                    <PropertyColumn Property="_ => _.No" Title="No" Sortable="false" StickyLeft="true" />
+                    <PropertyColumn Property="_ => _.Data.DocumentNo" Title="No Dokumen" />
+                    <PropertyColumn Property="_ => _.Data.Nip" Title="NIP" />
+                    <PropertyColumn Property="_ => _.Data.Name" Title="Nama" />
+                    <PropertyColumn Property="_ => _.Data.Tin" Title="No NPWP" />
+                    <PropertyColumn Property="_ => _.Data.MobilePhone" Title="No HP" />
+                    <PropertyColumn Property="_ => _.Data.Email" Title="Email" />
+                    <PropertyColumn Property="_ => _.Data.PensionAge" Title="Usia Pensiun" />
+                    <TemplateColumn HeaderClass="text-center" CellClass="text-center" Title="Aksi" Sortable="false" StickyRight="true">
+                        <CellTemplate>
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" DropShadow="false" OnClick="@(_ => PilihData(context.Item.Data))">Pilih</MudButton>
+                        </CellTemplate>
+                    </TemplateColumn>
+                </Columns>
+
+                <NoRecordsContent>
+                    <MudText Align="Align.Center">Data Tidak Ada!</MudText>
+                </NoRecordsContent>
+
+                <PagerContent>
+                    <MudDataGridPager PageSizeOptions="StaticMethod.GetPageSize()" />
+                </PagerContent>
+            </MudDataGrid>
+
+            <MudOverlay @bind-Visible="_TableIsLoading" LightBackground="true" Absolute="true">
+                <MudProgressCircular Color="Color.Primary" Size="Size.Medium" Indeterminate="true" />
+            </MudOverlay>
+        </div>
+    </DialogContent>
+</MudDialog>

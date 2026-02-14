@@ -1,0 +1,78 @@
+﻿<MudForm @ref="_Form" @bind-IsValid="@_FormIsValid" Class="position-relative">
+    <MudOverlay @bind-Visible="_FormIsLoading" LightBackground="true" Absolute="true">
+        <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+    </MudOverlay>
+
+    <div class="row">
+        <div class="col-lg-6 col-sm-12 mb-3">
+            <SignMandatory Text="Default Password" />
+            <MudTextField @bind-Value="_Data.PasswordDefault" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" MaxLength="200" Clearable />
+        </div>
+
+        <div class="col-lg-6 col-sm-12 mb-3">
+            <SignMandatory Text="Idle Time in Minutes" />
+            <MudNumericField @bind-Value="_Data.IdleTimeMinutes" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Clearable />
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 col-sm-12 mb-3">
+            <SignMandatory Text="Max Login Retry" />
+            <MudNumericField @bind-Value="_Data.MaxLoginRetry" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Clearable />
+        </div>
+
+        <div class="col-lg-6 col-sm-12 mb-3">
+            <SignMandatory Text="Password Expired in Days" />
+            <MudNumericField @bind-Value="_Data.PasswordExpiredDays" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Clearable />
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 col-sm-12 mb-3">
+            <SignMandatory Text="Password Minimum Length" />
+            <MudNumericField @bind-Value="_Data.PasswordMinimumLength" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Clearable />
+        </div>
+
+        <div class="col-lg-6 col-sm-12 mb-3">
+            <SignMandatory Text="Password Minimum Have One Number?" />
+            <MudSwitch @bind-Value="_Data.PasswordMinimumOneNumber" Color="Color.Primary" UncheckedColor="Color.Error" />
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 col-sm-12 mb-3">
+            <SignMandatory Text="Password Minimum Have Special Character?" />
+            <MudSwitch @bind-Value="_Data.PasswordMinimumSpecialCharacter" Color="Color.Primary" UncheckedColor="Color.Error" />
+        </div>
+
+        <div class="col-lg-6 col-sm-12 mb-3">
+            <SignMandatory Text="Password Minimum Have One Uper Lower Case?" />
+            <MudSwitch @bind-Value="_Data.PasswordMinimumUpperLowerCaseLetter" Color="Color.Primary" UncheckedColor="Color.Error" />
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 col-sm-12 mb-3">
+            <SignMandatory Text="Reset Password At Login?" />
+            <MudSwitch @bind-Value="_Data.PasswordResetFirstLogin" Color="Color.Primary" UncheckedColor="Color.Error" />
+        </div>
+
+        <div class="col-lg-6 col-sm-12 mb-3">
+            <SignMandatory Text="Expire User Session in Minutes" />
+            <MudNumericField @bind-Value="_Data.SessionExpiredMinutes" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Clearable />
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 col-sm-12 mb-3">
+            <SignMandatory Text="User Expired in Days" />
+            <MudNumericField @bind-Value="_Data.UserExpiredDays" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Clearable />
+        </div>
+    </div>
+
+    <hr />
+
+    <div class="d-flex justify-end">
+        <MudButton StartIcon="@Icons.Material.Filled.Save" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" DropShadow="false" OnClick="SaveData" Disabled="@_FormIsLoading">Save</MudButton>
+    </div>
+</MudForm>

@@ -1,0 +1,43 @@
+﻿@if (Menu.Items.Count > 0)
+{
+    <div class="menu-item menu-lg-down-accordion menu-sub-lg-down-indention @(Menu.IsActive ? "here" : "")" data-kt-menu-trigger="{default: 'click', lg: 'hover'}" data-kt-menu-placement="@(IsRoot ? "bottom-start" : "right-start")">
+        <span class="menu-link">
+            @if (!IsRoot)
+            {
+                <span class="menu-bullet">
+                    <span class="bullet bullet-dot"></span>
+                </span>
+            }
+            <span class="menu-title">@Menu.Title</span>
+            <span class="menu-arrow @(IsRoot ? "d-lg-none" : "")"></span>
+        </span>
+        <div class="menu-sub menu-sub-lg-down-accordion menu-sub-lg-dropdown px-lg-2 py-lg-4 w-lg-200px" style="" kt-hidden-height="112">
+            @foreach (var item in Menu.Items)
+            {
+                <NavMenuItem Menu="@item" IsRoot="false"/>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div class="menu-item">
+
+        <a href="@Menu.Navigation" class="menu-link @(Menu.IsActive ? "active" : "")">
+            @if (!IsRoot)
+            {
+                <span class="menu-bullet">
+                    <span class="bullet bullet-dot"></span>
+                </span>
+            }
+            <span class="menu-title">@Menu.Title</span>
+        </a>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public MenuModel Menu { get; set; }
+    [Parameter]
+    public bool IsRoot{ get; set; }
+}

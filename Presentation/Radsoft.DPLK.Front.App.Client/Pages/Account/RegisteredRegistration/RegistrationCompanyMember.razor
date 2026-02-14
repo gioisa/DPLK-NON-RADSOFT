@@ -1,0 +1,110 @@
+﻿@page "/Account/RegistrationCompanyMember"
+
+@layout Radsoft.DPLK.Front.App.Client.Layout.BlankLayout
+
+<PageTitle>DPLK - Register As Company</PageTitle>
+
+@if (!_ShowRegistrationSuccess)
+{
+<div class="d-flex flex-column flex-root" id="kt_app_root">
+    <!--begin::Authentication - Sign-in -->
+    <div class="d-flex flex-column flex-md-row flex-column-fluid">
+        <!--begin::Body-->
+        <div class="d-flex flex-column flex-lg-row-fluid w-lg-50 p-10 order-2 order-md-1">
+            <!--begin::Form-->
+            <div class="d-flex flex-center flex-column flex-lg-row-fluid">
+                <!--begin::Wrapper-->
+                <div class="w-lg-400px p-10" style="width: 100%;">
+
+                    <img alt="Logo" src="Images/logo-text.png" class="mb-5" style="width: 225px;" />
+
+                    @if (_isVerifiedMemberForm)
+                    {
+                        <h4 class="mb-10" style="font-size: 24px;">Verifikasi Data - Member</h4>
+                        <MudForm @ref="_VerifiedMemberForm" @bind-IsValid="@_VerifiedMemberIsValid" Class="position-relative">
+                            <MudOverlay @bind-Visible="_VerifiedMemberIsLoading" LightBackground="true" Absolute="true">
+                                <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+                            </MudOverlay>
+
+                            <div class="mb-5">
+                                <MudTextField Label="NIP" @bind-Value="_Nip" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="Username is required!" OnlyValidateIfDirty="true" Clearable />
+                            </div>
+
+                            <div class="mb-5">
+                                <MudTextField Label="Email" @bind-Value="_Email" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="Username is required!" OnlyValidateIfDirty="true" Clearable />
+                            </div>
+
+                            <div class="mb-5">
+                                <MudDatePicker @bind-Date="@_DateOfBirth" Variant="Variant.Outlined" PickerVariant="PickerVariant.Dialog" Margin="Margin.Dense" DateFormat="dd MMM yyyy" Label="Tanggal Lahir" Required="true" />
+                            </div>
+
+                            <div class="mb-5">
+                                <MudButton Variant="Variant.Filled" FullWidth="true" Size="Size.Medium" Color="Color.Warning" OnClick="ShowDialogVerifikasiMember" DropShadow="false">Verifikasi</MudButton>
+                            </div>
+
+                            <div>
+                                <MudText Inline="true">Kamu sudah memiliki akun?</MudText>
+                                <a href="Account/Login"><MudText Inline="true" Color="Color.Warning" class="cursor-pointer">Login</MudText></a>
+                            </div>
+
+                        </MudForm>
+                    }
+                    else
+                    {
+                        <MudForm @ref="_ActivationMemberForm" @bind-isValid="@_ActivationMemberFormIsValid" Class="position-relative">
+                            <MudOverlay @bind-Visible="_ActivationMemberFormIsLoading" LightBackground="true" Absolute="true">
+                                <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+                            </MudOverlay>
+                            <div class="mb-5">
+                                <MudTextField Label="Email Address" @bind-Value="_Email" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="Email is Required" OnlyValidateIfDirty="true" ReadOnly />
+                            </div>
+                            <div class="mb-5">
+                                <MudTextField Label="Password" @bind-Value="_PasswordMember" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" InputType="@_PasswordInput" Adornment="Adornment.End" AdornmentIcon="@_PasswordInputIcon" OnAdornmentClick="ShowHidePassword" AdornmentAriaLabel="Show Password" Required="true" RequiredError="Password is Required" OnlyValidateIfDirty="true" />
+                            </div>
+                            <div class="mb-5">
+                                <MudTextField Label="Confirm Password" @bind-Value="_ConfirmPasswordMember" Immediate="true" Variant="Variant.Outlined" InputType="@_ConfirmPasswordInput" Adornment="Adornment.End" AdornmentIcon="@_ConfirmPasswordInputIcon" OnAdornmentClick="ShowHideConfirmPassword" AdornmentAriaLabel="Show Password" Margin="Margin.Dense" Required="true" RequiredError="Password is Required" OnlyValidateIfDirty="true" />
+                            </div>
+                            <div>
+                                <MudButton Variant="Variant.Filled" FullWidth="true" Size="Size.Medium" Color="Color.Warning" OnClick="AktivasiEmailMember" DropShadow="false">Aktivasi Email</MudButton>
+                            </div>
+                        </MudForm>
+                    }
+
+                </div>
+                <!--end::Wrapper-->
+            </div>
+            <!--end::Form-->
+        </div>
+        <!--end::Body-->
+        <!--begin::Aside-->
+        <div class="d-flex flex-lg-row-fluid w-lg-50 bgi-size-cover bgi-position-center order-1 order-lg-2" style="background: linear-gradient(225deg, #FFC43F 0%, #FFB100 100%);">
+            <!--begin::Content-->
+            <div class="d-flex flex-column flex-center py-7 py-lg-15 px-5 px-md-15 w-100" style="color: #ffffff !important;">
+                <!--begin::Logo-->
+                <img alt="Logo" src="Images/company_icon.png" onerror="this.src='Images/logo1.png';this.onerror='';" class="mb-10" style="width: 340px;" />
+                <!--end::Logo-->
+                <!--begin::Title-->
+                <h1 class="d-none d-lg-block text-white fs-2qx fw-bolder text-center mb-7">DPLK - DANA PENSIUN LEMBAGA KEUANGAN</h1>
+                <!--end::Title-->
+                <!--begin::Text-->
+                <div class="d-none d-md-block text-white fs-base text-center">
+                    Dana Pensiun yang dibentuk oleh Bank atau Perusahaan <br />
+                    Asuransi Jiwa dalam menyelenggarakan Program Pensiun <br />
+                    Iuran Pasti bagi perorangan, baik karyawan maupun <br />
+                    pekerja mandiri
+                </div>
+                <!--end::Text-->
+            </div>
+            <!--end::Content-->
+        </div>
+        <!--end::Aside-->
+    </div>
+    <!--end::Authentication - Sign-in-->
+</div>
+}
+else
+{
+    <NotificationActivity Image="notification-activity-2.svg" ImageWidth="377" ImageHeight="263" Subject="Akun anda telah aktif" Description="@("Akun anda telah aktif, anda dapat melakukan login , untuk informasi lebih lanjut<br/>anda dapat mengirim email  ke alamat davidm*****@gm***com")">
+        <MudButton Variant="Variant.Filled" Color="Color.Warning" Size="Size.Large" Class="px-20" DropShadow="false" Href="Account/Login">Login</MudButton>
+    </NotificationActivity>
+}

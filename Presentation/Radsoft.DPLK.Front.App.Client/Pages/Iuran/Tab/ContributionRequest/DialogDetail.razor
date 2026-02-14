@@ -1,0 +1,101 @@
+﻿<HeadContent>
+    <style>
+        .mud-table-empty-row {
+            background-color: #fff9ea !important;
+        }
+    </style>
+</HeadContent>
+
+<MudDialog Class="mud-dialog-custom">
+    <DialogContent>
+        <MudOverlay @bind-Visible="_DialogIsLoading" LightBackground="true">
+            <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+        </MudOverlay>
+
+        <MudText Class="fw-semibold fs-4 mb-2">Header</MudText>
+
+        <div class="row">
+            <div class="col-lg-3 col-sm-12 mb-3">
+                <MudText>Tanggal Iuran</MudText>
+                <MudText Class="fw-semibold">@_Data?.ContributionDate?.ToString("dd MMMM yyyyy")</MudText>
+            </div>
+
+            <div class="col-lg-3 col-sm-12 mb-3">
+                <MudText>Tanggal Pembayaran</MudText>
+                <MudText Class="fw-semibold">@_Data?.PaymentDate?.ToString("dd MMMM yyyyy")</MudText>
+            </div>
+
+            <div class="col-lg-3 col-sm-12 mb-3">
+                <MudText>Sumber</MudText>
+                <MudText Class="fw-semibold">@_Data?.ContributionType?.Value</MudText>
+            </div>
+
+            <div class="col-lg-3 col-sm-12 mb-3">
+                <MudText>Kode Pembayaran</MudText>
+                <MudText Class="fw-semibold">@_Data?.PaymentCode</MudText>
+            </div>
+        </div>
+
+        <MudDivider Class="my-3" />
+
+        <MudText Class="fw-semibold fs-4 mb-2">Detail Iuran</MudText>
+
+        <MudPaper Elevation="0" Outlined="true" Class="border-custom px-5 pt-5" Style="background-color: #fff9ea">
+            <div class="d-flex justify-space-between mb-3">
+                <MudText Class="fw-semibold fs-6 mb-2">Member</MudText>
+            </div>
+
+            <MudDataGrid @ref="_TableMember" T="TableRowWrapper<GroupContributionMemberResponse>" ServerData="GetDataTableMember"
+                         SortMode="SortMode.Single" ColumnResizeMode="ResizeMode.Column"
+                         Striped="true" Hover="true" Dense="true" Elevation="0" HeaderClass="text-muted text-transform-uppercase" Style="background-color: #fff9ea">
+
+                <Columns>
+                    <PropertyColumn Property="_ => _.No" Title="No" Sortable="false" />
+                    <PropertyColumn Property="_ => _.Data.Nip" Title="NIP" Sortable="false" />
+                    <PropertyColumn Property="_ => _.Data.Name" Title="Nama Peserta Member" Sortable="false" />
+                    <PropertyColumn Property="@(_ => _.Data.GrossAmount.ToCurrencyFormat(null, null))" Title="Gross Amount Individu" HeaderClass="text-right" CellClass="text-right" Sortable="false" />
+                    <PropertyColumn Property="@(_ => _.Data.EmployerGrossAmount.ToCurrencyFormat(null, null))" Title="Gross Amount Perusahaan" HeaderClass="text-right" CellClass="text-right" Sortable="false" />
+                    <PropertyColumn Property="@(_ => _.Data.ContributionFeeValue.ToCurrencyFormat(null, null))" Title="Fee Kontribusi" HeaderClass="text-right" CellClass="text-right" Sortable="false" />
+                    <PropertyColumn Property="@(_ => _.Data.RegistrationFee.ToCurrencyFormat(null, null))" Title="Fee Registrasi" HeaderClass="text-right" CellClass="text-right" Sortable="false" />
+                    <PropertyColumn Property="@(_ => _.Data.NetAmount.ToCurrencyFormat(null, null))" Title="Net Amount Individu" HeaderClass="text-right" CellClass="text-right" Sortable="false" />
+                    <PropertyColumn Property="@(_ => _.Data.EmployerNetAmount.ToCurrencyFormat(null, null))" Title="Net Amount Perusahaan" HeaderClass="text-right" CellClass="text-right" Sortable="false" />
+                </Columns>
+
+                <NoRecordsContent>
+                    <MudText Align="Align.Center" Style="background-color: #fff9ea">Data Tidak Ada!</MudText>
+                </NoRecordsContent>
+
+                <PagerContent>
+                    <MudDataGridPager PageSizeOptions="StaticMethod.GetPageSize()" />
+                </PagerContent>
+            </MudDataGrid>
+        </MudPaper>
+
+        <MudDivider Class="my-3" />
+
+        <MudText Class="fw-semibold fs-4 mb-2">Bank Reference</MudText>
+
+        <div class="row">
+            <div class="col-lg-3 col-sm-12 mb-3">
+                <MudText>Nama Akun</MudText>
+                <MudText Class="fw-semibold">@_CashRefSelectedItem?.BankAccountName</MudText>
+            </div>
+
+            <div class="col-lg-3 col-sm-12 mb-3">
+                <MudText>No Rekening</MudText>
+                <MudText Class="fw-semibold">@_CashRefSelectedItem?.BankAccountNumber</MudText>
+            </div>
+
+            <div class="col-lg-3 col-sm-12 mb-3">
+                <MudText>Bank</MudText>
+                <MudText Class="fw-semibold">@_CashRefSelectedItem?.BankName</MudText>
+            </div>
+
+            <div class="col-lg-3 col-sm-12 mb-3">
+                <MudText>Cabang</MudText>
+                <MudText Class="fw-semibold">@_CashRefSelectedItem?.BankBranchName</MudText>
+            </div>
+        </div>
+
+    </DialogContent>
+</MudDialog>

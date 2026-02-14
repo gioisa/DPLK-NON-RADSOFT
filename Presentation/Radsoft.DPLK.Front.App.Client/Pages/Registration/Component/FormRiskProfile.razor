@@ -1,0 +1,55 @@
+﻿<div class="row">
+    <div class="col-lg-8 col-sm-12 mb-3">
+        <MudPaper Elevation="0" Class="p-7_5 border-custom rounded-1 d-flex flex-column gap-5">
+            @foreach (var item in _Items)
+            {
+                <div>
+                    <MudText Class="fw-semibold">@((char)item.Count).  @item.Question</MudText>
+                    <MudRadioGroup T="FormRiskProfileAnswerViewModel" Class="ml-1" InputClass="gap-3" Value="item.AnswerSelected" ValueChanged="@(_ => QuestionAnswered(_.IdAnswer, item))">
+                        @foreach (var answer in item.Answers)
+                        {
+                            <MudRadio T="FormRiskProfileAnswerViewModel" Value="answer" Color="Color.Primary" Dense="true" Size="Size.Small">@(!string.IsNullOrEmpty(answer.Description) ? $"{answer.Answer} {answer.Description}" : answer.Answer)</MudRadio>
+                        }
+                    </MudRadioGroup>
+                </div>
+            }
+        </MudPaper>
+    </div>
+
+    <div class="col-lg-4 col-sm-12 mb-3">
+        <MudPaper Elevation="0" Class="p-7_5 border-2 border-dotted rounded-1 d-flex flex-column gap-3 position-relative" Style="border-color: #F7AC03; background-color: #FFFCE2;">
+            <MudOverlay @bind-Visible="_RiskScoringIsLoading" LightBackground="true" Absolute="true">
+                <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+            </MudOverlay>
+
+            <div>
+                <MudButton Variant="Variant.Filled" FullWidth="true" Color="Color.Info" DropShadow="false" OnClick="DoGetRiskProfileScoring">Refresh Hasil</MudButton>
+            </div>
+
+            @if (!string.IsNullOrEmpty(_RiskScoringProfileName))
+            {
+                <div class="d-flex flex-row gap-3 align-center">
+                    <MudIcon Icon="@Icons.Material.Outlined.RemoveRedEye" Color="Color.Warning" Size="Size.Large" />
+                    <MudText Inline="true" Class="fw-bold font-size-21_5px">Hasil Penilaian</MudText>
+                </div>
+
+                <div>
+                    <MudText Class="fw-semibold opacity-75">Berdasarkan jawaban yang telah Anda berikan, total nilai Anda adalah</MudText>
+                </div>
+
+                <div>
+                    <MudText Class="fw-bold font-size-21_5px">@_RiskScoringValue Point</MudText>
+                </div>
+
+                <div>
+                    <MudText Class="fw-semibold opacity-75">Berdasarkan nilai Anda dan penjelasan di atas, maka menurut profil risiko Anda adalah :</MudText>
+                    <MudText Class="fw-semibold opacity-75">(Mohon berikan tanda silang (X) sesuai profil resiko dari total nilai Anda)</MudText>
+                </div>
+
+                <div>
+                    <MudText Class="fw-bold font-size-21_5px">@_RiskScoringProfileName</MudText>
+                </div>
+            }
+        </MudPaper>
+    </div>
+</div>

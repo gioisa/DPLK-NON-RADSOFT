@@ -1,0 +1,752 @@
+﻿<MudForm @ref="_Form" @bind-IsValid="@_FormIsValid" Class="position-relative">
+    <MudOverlay @bind-Visible="_FormIsLoading" LightBackground="true" Absolute="true">
+        <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+    </MudOverlay>
+
+    <MudPaper Elevation="0" Class="p-7_5 border-custom mb-5 rounded-1 mt-2">
+        <div class="d-flex align-items-center gap-5">
+            <MudIcon Icon="@Icons.Material.Outlined.CheckBox" Color="Color.Info" Size="Size.Large"/>
+            <div class="d-flex flex-md-row flex-column gap-4 justify-space-between">
+                <div>
+                    <MudText Class="fw-bold font-size-21_5px">Data Penerima & Informasi Pembayaran Manfaat</MudText>
+                    <MudText Class="text-muted">Check Jika Penerima Manfaat Sama dengan Peserta</MudText>
+                </div>
+            </div>
+        </div>
+    </MudPaper>
+
+    <MudPaper Elevation="0" Class="p-7_5 border-custom mb-5 rounded-1">
+        <div class="d-flex align-center gap-2">
+            <MudIcon Icon="@IconsExtension.UserLine" Color="Color.Dark" Size="Size.Small" />
+            <MudText Class="fw-semibold" Inline="true">Data Pribadi</MudText>
+        </div>
+
+        <MudDivider Class="my-3 opacity-50" />
+
+        <div class="row">
+            <div class="col-lg-4 col-sm-12 mb-3">
+                <SignMandatory Text="Pihak Penerima Manfaat" />
+                <MudSelect T="MasterValueReferenceModel"
+                           Variant="Variant.Outlined"
+                           Value="_InfoBeneficiaryRelationSelectedItem"
+                           Margin="Margin.Dense"
+                           ToStringFunc="@(_ => $"{_?.Value}")"
+                           ValueChanged="OnPenerimaManfaatChange" Clearable>
+                    @foreach (var item in BeneficiaryRelation)
+                    {
+                        <MudSelectItem Value="@item" />
+                    }
+                </MudSelect>
+            </div>
+
+            <div class="col-lg-4 col-sm-12 mb-3">
+                <MudOverlay @bind-Visible="_BenficaryIsLoading" LightBackground="true" Absolute="true">
+                    <MudProgressCircular Color="Color.Primary" Size="Size.Small" Indeterminate="true" />
+                </MudOverlay>
+                <SignMandatory Text="Nama Penerima Manfaat" />
+                <MudSelect T="ParticipantBeneficiaryResponse"
+                           Variant="Variant.Outlined"
+                           Value="_BeneficiarySelectedItem"
+                           Margin="Margin.Dense"
+                           ToStringFunc="@(_ => $"{_?.Name}")"
+                           Disabled="@(_InfoBeneficiaryRelationSelectedItem == null)"
+                           ValueChanged="OnBeneficaryChange" Clearable>
+                    @foreach (var item in BeneficaryParticipant)
+                    {
+                        <MudSelectItem Value="@item" />
+                    }
+                </MudSelect>
+            </div>
+
+            <div class="col-lg-4 col-sm-12 mb-3">
+                <MudOverlay @bind-Visible="_statusPtkpIsLoading" LightBackground="true" Absolute="true">
+                    <MudProgressCircular Color="Color.Primary" Size="Size.Small" Indeterminate="true" />
+                </MudOverlay>
+                <SignMandatory Text="Status PTKP" />
+                <MudSelect @bind-Value="_PtkpStatusSelectedItem" Variant="Variant.Outlined" Margin="Margin.Dense" ToStringFunc="@(_ => $"{_?.StatusType}")" Clearable>
+                    @foreach (var item in _listPtkpStatus)
+                    {
+                        <MudSelectItem Value="@item" />
+                    }
+                </MudSelect>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-6 col-sm-12 mb-3">
+                <SignMandatory Text="Nama Peserta" />
+                <MudTextField @bind-Value="_InfoRequest.Name" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Counter="200" MaxLength="200" Clearable />
+            </div>
+
+            <div class="col-lg-6 col-sm-12 mb-3">
+                <SignMandatory Text="Nomor KTP/Paspor" />
+                <MudTextField @bind-Value="_InfoRequest.IdCardNumber" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="@("2" == "2" ? false : true)" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Mask="@(MaskNomor())" Counter="24" MaxLength="24" Clearable />
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-6 col-sm-12 mb-3">
+                <SignMandatory Text="NPWP" />
+                <MudTextField @bind-Value="_InfoRequest.Tin" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="@("2" == "2" ? false : true)" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Mask="@(MaskNomor())" Counter="24" MaxLength="24" Clearable />
+            </div>
+
+            <div class="col-lg-6 col-sm-12 mb-3">
+                <SignMandatory Text="Email" />
+                <MudTextField @bind-Value="_InfoRequest.Email" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Counter="50" MaxLength="50" Clearable />
+            </div>
+        </div>
+
+        @if (_InfoBeneficiaryRelationSelectedItem?.Code == "3")
+        {
+            <div class="row">
+                <div class="col-lg-6 col-sm-12 mb-3">
+                    <SignMandatory Text="Hubungan Dengan Peserta" />
+                    <MudTextField @bind-Value="_InfoRequest.Relation" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Counter="50" MaxLength="50" Clearable />
+                </div>
+            </div>
+        }
+    </MudPaper>
+    <MudPaper Elevation="0" Class="p-7_5 border-custom mb-5 rounded-1">
+        <div class="d-flex align-center gap-2">
+            <MudIcon Icon="@IconsExtension.ContactsBook2Line" Color="Color.Dark" Size="Size.Small" />
+            <MudText Class="fw-semibold" Inline="true">Alamat Lengkap (Sesuai tanda pengenal)</MudText>
+        </div>
+
+        <MudDivider Class="my-3 opacity-50" />
+        <div class="row">
+            <div class="col-lg-6 col-sm-12 mb-3">
+                <SignMandatory Text="Alamat Lengkap" />
+                <MudTextField @bind-Value="_InfoRequest.AddressLine" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Counter="200" MaxLength="200" Clearable />
+            </div>
+
+            <div class="col-lg-2 col-sm-12 mb-3 d-flex align-end">
+                <MudTextField @bind-Value="_InfoRequest.Rt" Placeholder="RT" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Mask="@(new RegexMask(@"^\d{0,3}$"))" Counter="3" MaxLength="3" Clearable />
+            </div>
+
+            <div class="col-lg-2 col-sm-12 mb-3 d-flex align-end">
+                <MudTextField @bind-Value="_InfoRequest.Rw" Placeholder="RW" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Mask="@(new RegexMask(@"^\d{0,3}$"))" Counter="3" MaxLength="3" Clearable />
+            </div>
+
+            <div class="col-lg-2 col-sm-12 mb-3 d-flex align-end">
+                <MudTextField @bind-Value="_InfoRequest.ZipCode" Placeholder="Kode POS" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Mask="@(new RegexMask(@"^\d{0,10}$"))" Counter="10" MaxLength="10" Clearable />
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-3 col-sm-12 mb-3">
+                <SignMandatory Text="Provinsi" />
+                <MudTextField @bind-Value="_InfoRequest.Province" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Counter="100" MaxLength="100" Clearable />
+            </div>
+
+            <div class="col-lg-3 col-sm-12 mb-3">
+                <SignMandatory Text="Kota / Kotamadya" />
+                <MudTextField @bind-Value="_InfoRequest.Municipal" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Counter="100" MaxLength="100" Clearable />
+            </div>
+
+            <div class="col-lg-3 col-sm-12 mb-3">
+                <SignMandatory Text="Kecamatan" />
+                <MudTextField @bind-Value="_InfoRequest.District" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Counter="100" MaxLength="100" Clearable />
+            </div>
+
+            <div class="col-lg-3 col-sm-12 mb-3">
+                <SignMandatory Text="Kelurahan" />
+                <MudTextField @bind-Value="_InfoRequest.UrbanVillage" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Counter="100" MaxLength="100" Clearable />
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-6 col-sm-12 mb-3">
+                <SignMandatory Text="No Handphone" />
+                <MudTextField @bind-Value="_InfoRequest.MobilePhone" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Mask="@(MaskNomor())" Counter="24" MaxLength="24" Clearable />
+            </div>
+        </div>
+    </MudPaper>
+    @if (_LoggedUser.CoreProductId == 2)
+    {
+        <MudPaper Elevation="0" Class="p-7_5 border-custom mb-5 rounded-1">
+            <div class="d-flex align-center gap-2">
+                <MudIcon Icon="@IconsExtension.HandCoinLine" Color="Color.Dark" Size="Size.Small" />
+                <MudText Class="fw-semibold" Inline="true">Informasi Pembayaran Manfaat PPIP</MudText>
+            </div>
+
+            <MudDivider Class="my-3 opacity-50" />
+
+            <MudPaper Elevation="0" Class="p-7_5 border-custom mb-5 rounded-1">
+                <div class="d-flex align-center gap-2">
+                    <MudIcon Icon="@IconsExtension.FundsBoxLine" Color="Color.Dark" Size="Size.Small" />
+                    <MudText Class="fw-semibold" Inline="true">Fund Position @(_FundPositionDate.HasValue ? $"- {_FundPositionDate.Value.ToString("dd MMMM yyyy")}" : "") </MudText>
+                </div>
+
+                <MudDivider Class="my-3 opacity-50" />
+
+                <section class="position-relative">
+                    <MudOverlay @bind-Visible="_TableFundPositionIsLoading" LightBackground="true" Absolute="true">
+                        <MudProgressCircular Color="Color.Primary" Size="Size.Medium" Indeterminate="true" />
+                    </MudOverlay>
+
+                    <MudDataGrid @ref="_TableFundPosition" T="TableRowWrapper<FundPositionResponse>" ServerData="GetDataTableFundPosition"
+                                 SortMode="SortMode.Single" ColumnResizeMode="ResizeMode.Column"
+                                 Striped="true" Hover="true" Dense="true" Elevation="0" HeaderClass="text-muted text-transform-uppercase">
+
+                        <Header>
+                            @if (_LoggedUser.ParticipantType == ParticipantType.Group)
+                            {
+                                <MudTr>
+                                    <MudTh colspan="4"></MudTh>
+                                    <MudTh colspan="3" Class="text-center">UNIT</MudTh>
+                                    <MudTh colspan="3" Class="text-center">NILAI PEMBELIAN</MudTh>
+                                    <MudTh colspan="3" Class="text-center">NILAI PASAR</MudTh>
+                                    <MudTh colspan="3" Class="text-center">PENDAPATAN BELUM REALISASI</MudTh>
+                                </MudTr>
+                            }
+                        </Header>
+                        <Columns>
+                            <PropertyColumn Property="_ => _.No" Title="No" Sortable="false" StickyLeft="true" HeaderStyle="min-width: 60px !important;" />
+                            <PropertyColumn Property="_ => _.Data.FundName" Title="Fund" StickyLeft="true" HeaderStyle="left: 60px !important;" CellStyle="left: 60px !important;" />
+                            <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="Nav Amount" Sortable="false">
+                                <CellTemplate>
+                                    @(context.Item.Data.Nav?.ToCurrencyFormat(4) ?? string.Empty)
+                                </CellTemplate>
+                            </TemplateColumn>
+                            <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="AVG Price" Sortable="false">
+                                <CellTemplate>
+                                    @(context.Item.Data.AvgPrice?.ToCurrencyFormat(4) ?? string.Empty)
+                                </CellTemplate>
+                            </TemplateColumn>
+
+
+                            <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="Gabungan" Sortable="false" Hidden="@(_LoggedUser.ParticipantType == ParticipantType.Individu)">
+                                <CellTemplate>
+                                    @((context.Item.Data.EmployerUnit + context.Item.Data.Unit)?.ToCurrencyFormat(4) ?? string.Empty)
+                                </CellTemplate>
+                            </TemplateColumn>
+                            <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="Perusahaan" Sortable="false" Hidden="@(_LoggedUser.ParticipantType == ParticipantType.Individu)">
+                                <CellTemplate>
+                                    @(context.Item.Data.EmployerUnit?.ToCurrencyFormat(4) ?? string.Empty)
+                                </CellTemplate>
+                            </TemplateColumn>
+                            <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="@(_LoggedUser.ParticipantType == ParticipantType.Individu ? "UNIT" : "INDIVIDU")" Sortable="false">
+                                <CellTemplate>
+                                    @(context.Item.Data.Unit?.ToCurrencyFormat(4) ?? string.Empty)
+                                </CellTemplate>
+                            </TemplateColumn>
+
+
+                            <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="Gabungan" Sortable="false" Hidden="@(_LoggedUser.ParticipantType == ParticipantType.Individu)">
+                                <CellTemplate>
+                                    @($"Rp.{(context.Item.Data.EmployerAmount + context.Item.Data.Amount)?.ToCurrencyFormat(2)}" ?? string.Empty)
+                                </CellTemplate>
+                            </TemplateColumn>
+                            <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="Perusahaan" Sortable="false" Hidden="@(_LoggedUser.ParticipantType == ParticipantType.Individu)">
+                                <CellTemplate>
+                                    @($"Rp.{context.Item.Data.EmployerAmount?.ToCurrencyFormat(2)}" ?? string.Empty)
+                                </CellTemplate>
+                            </TemplateColumn>
+                            <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="@(_LoggedUser.ParticipantType == ParticipantType.Individu ? "NILAI PEMBELIAN" : "INDIVIDU")" Sortable="false">
+                                <CellTemplate>
+                                    @($"Rp.{context.Item.Data.Amount?.ToCurrencyFormat(2)}" ?? string.Empty)
+                                </CellTemplate>
+                            </TemplateColumn>
+
+
+                            <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="Gabungan" Sortable="false" Hidden="@(_LoggedUser.ParticipantType == ParticipantType.Individu)">
+                                <CellTemplate>
+                                    @($"Rp.{(context.Item.Data.EmployerMarketValue + context.Item.Data.MarketValue)?.ToCurrencyFormat(2)}" ?? string.Empty)
+                                </CellTemplate>
+                            </TemplateColumn>
+                            <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="Perusahaan" Sortable="false" Hidden="@(_LoggedUser.ParticipantType == ParticipantType.Individu)">
+                                <CellTemplate>
+                                    @($"Rp.{context.Item.Data.EmployerMarketValue?.ToCurrencyFormat(2)}" ?? string.Empty)
+                                </CellTemplate>
+                            </TemplateColumn>
+                            <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="@(_LoggedUser.ParticipantType == ParticipantType.Individu ? "NILAI PASAR" : "INDIVIDU")" Sortable="false">
+                                <CellTemplate>
+                                    @($"Rp.{context.Item.Data.MarketValue?.ToCurrencyFormat(2)}" ?? string.Empty)
+                                </CellTemplate>
+                            </TemplateColumn>
+
+
+                            <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="Gabungan" Sortable="false" Hidden="@(_LoggedUser.ParticipantType == ParticipantType.Individu)">
+                                <CellTemplate>
+                                    @($"Rp.{(context.Item.Data.EmployerUnrealized + context.Item.Data.Unrealized)?.ToCurrencyFormat(2)}" ?? string.Empty)
+                                </CellTemplate>
+                            </TemplateColumn>
+                            <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="Perusahaan" Sortable="false" Hidden="@(_LoggedUser.ParticipantType == ParticipantType.Individu)">
+                                <CellTemplate>
+                                    @($"Rp.{context.Item.Data.EmployerUnrealized?.ToCurrencyFormat(2)}" ?? string.Empty)
+                                </CellTemplate>
+                            </TemplateColumn>
+                            <TemplateColumn HeaderClass="text-right" CellClass="text-right" Title="@(_LoggedUser.ParticipantType == ParticipantType.Individu ? "PENDAPATAN BELUM REALISASI" : "INDIVIDU")" Sortable="false">
+                                <CellTemplate>
+                                    @($"Rp.{context.Item.Data.Unrealized?.ToCurrencyFormat(2)}" ?? string.Empty)
+                                </CellTemplate>
+                            </TemplateColumn>
+                        </Columns>
+
+                        <NoRecordsContent>
+                            <MudText Align="Align.Center">Data Tidak Ada!</MudText>
+                        </NoRecordsContent>
+
+                        <PagerContent>
+                            <MudDataGridPager PageSizeOptions="StaticMethod.GetPageSize()" />
+                        </PagerContent>
+                    </MudDataGrid>
+                </section>
+            </MudPaper>
+
+
+            <MudPaper Elevation="0" Class="p-7_5 border-custom mb-5 rounded-1">
+                <div class="d-flex align-center gap-2 mb-3">
+                    <MudText Class="fw-semibold" Inline="true">Akumulasi Iuran</MudText>
+                </div>
+
+                <MudOverlay @bind-Visible="_AccumulatedIsLoading" LightBackground="true" Absolute="true">
+                    <MudProgressCircular Color="Color.Primary" Size="Size.Small" Indeterminate="true" />
+                </MudOverlay>
+
+                <div class="row">
+                    <div class="col-lg-4 col-sm-12 mb-3">
+                        <SignMandatory Text="Iuran Peserta" />
+                        <MudNumericField @bind-Value="_InfoRequest.ParticipantContribution" Format="N2" Culture="@_Culture_id" Immediate="true" HelperText="@(_InfoRequest.ParticipantContribution.ToCurrencyFormat() ?? string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="20" MaxLength="20" Adornment="Adornment.Start" AdornmentText="Rp" Disabled />
+                    </div>
+
+                    <div class="col-lg-4 col-sm-12 mb-3">
+                        <SignMandatory Text="Iuran Pemberi Kerja" />
+                        <MudNumericField @bind-Value="_InfoRequest.EmployerContribution" Format="N2" Culture="@_Culture_id" Immediate="true" HelperText="@(_InfoRequest.EmployerContribution.ToCurrencyFormat() ?? string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="20" MaxLength="20" Adornment="Adornment.Start" AdornmentText="Rp" Disabled />
+                    </div>
+
+                    <div class="col-lg-4 col-sm-12 mb-3">
+                        <SignMandatory Text="Iuran Sukarela" />
+                        <MudNumericField @bind-Value="_InfoRequest.VoluntaryContribution" Format="N2" Culture="@_Culture_id" Immediate="true" HelperText="@(_InfoRequest.VoluntaryContribution.ToCurrencyFormat() ?? string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="20" MaxLength="20" Adornment="Adornment.Start" AdornmentText="Rp" Disabled />
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-6 col-sm-12 mb-3">
+                        <SignMandatory Text="Hasil Pengembangan Dana (Belum Realisasi)" />
+                        <MudNumericField @bind-Value="_InfoRequest.InvestmentReturn" Format="N2" Culture="@_Culture_id" Immediate="true" HelperText="@(_InfoRequest.InvestmentReturn.ToCurrencyFormat() ?? string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="20" MaxLength="20" Adornment="Adornment.Start" AdornmentText="Rp" Disabled />
+                    </div>
+
+                    <div class="col-lg-6 col-sm-12 mb-3">
+                        <SignMandatory Text="Manfaat Pensiun" />
+                        <MudNumericField @bind-Value="_InfoRequest.PensionBenefit" Format="N2" Culture="@_Culture_id" Immediate="true" HelperText="@(_InfoRequest.PensionBenefit.ToCurrencyFormat() ?? string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="20" MaxLength="20" Adornment="Adornment.Start" AdornmentText="Rp" Disabled />
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-6 col-sm-12 mb-3">
+                        <SignMandatory Text="Potongan Manfaat Pensiun" />
+                        <MudNumericField @bind-Value="_InfoRequest.PensionBenefitDeduction" Max="100" Clearable OnKeyUp="OnBlurPensiounDeduction" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="20" MaxLength="20" Adornment="Adornment.End" AdornmentText="%" />
+                    </div>
+
+                    <div class="col-lg-6 col-sm-12 mb-3">
+                        <SignMandatory Text="Total Manfaat Pensiun " />
+                        <MudNumericField @bind-Value="_InfoRequest.TotalPensionBenefit" Format="N2" Culture="@_Culture_id" Immediate="true" HelperText="@(_InfoRequest.TotalPensionBenefit.ToCurrencyFormat() ?? string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="20" MaxLength="20" Adornment="Adornment.Start" AdornmentText="Rp" Disabled />
+                    </div>
+                </div>
+            </MudPaper>
+        </MudPaper>
+
+    }
+    <MudPaper Elevation="0" Class="p-7_5 border-custom mb-5 rounded-1">
+        <div class="d-flex flex-md-row flex-column gap-4 justify-space-between">
+            <div class="d-flex align-center gap-2">
+                <MudIcon Icon="@IconsExtension.HandCoinLine" Color="Color.Dark" Size="Size.Small" />
+                <MudText Class="fw-semibold" Inline="true">Metode Pembayaran (@_LoggedUser.ProductCode)</MudText>
+            </div>
+
+            <div class="d-flex align-center">
+                <MudSelect T="string"
+                           Variant="Variant.Outlined"
+                           Required="true"
+                           RequiredError="This is required!"
+                           Margin="Margin.Dense"
+                           Value="_InfoRequest.PaymentMethodType"
+                           Dense="true"
+                           Placeholder="Choose Payment Method Type"
+                           ValueChanged="OnPaymentMethodeChange">
+                    @foreach (var item in PaymentMethodTypeItemList)
+                    {
+                        <MudSelectItem Value="@item.Key">@item.Value</MudSelectItem>
+                    }
+                </MudSelect>
+            </div>
+        </div>
+
+        <MudDivider Class="my-3 opacity-50" />
+        @if (_LoggedUser.CoreProductId != 2)
+        {
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-2">
+                        <SignMandatory Text="PhDP" />
+                        <MudNumericField @bind-Value="_InfoRequest.PhDp" Format="N2" Culture="@_Culture_id" OnKeyUp="OnPHDPChange" Immediate="true" Variant="Variant.Outlined" HelperText="@(_InfoRequest.PhDp.ToCurrencyFormat() ?? string.Empty)" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="20" MaxLength="20" Adornment="Adornment.Start" AdornmentText="Rp" Clearable />
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-2">
+                        <SignMandatory Text="Tanggal Masuk Kerja" />
+                        <MudTextField @bind-Value="_InfoRequest.EmploymentStartDate" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true"  Disabled />
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-2">
+                        <SignMandatory Text="Masa Pembayaran" />
+                        <MudNumericField @bind-Value="_InfoRequest.PaymentPeriodMonths" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="20" MaxLength="20" Adornment="Adornment.End" AdornmentText="Bulan" />
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-2">
+                        <SignMandatory Text="Masa Kerja" />
+                        <MudNumericField @bind-Value="_InfoRequest.LengthOfServiceYears" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="20" MaxLength="20" Adornment="Adornment.End" AdornmentText="Tahun" Disabled />
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-4 col-sm-12 mb-3">
+                    <SignMandatory Text="Faktor Penghargaan" />
+                    <MudTextField @bind-Value="_InfoRequest.RewardFactor" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Adornment="Adornment.End" AdornmentText="%" Disabled />
+                </div>
+
+                <div class="col-lg-4 col-sm-12 mb-3">
+                    <SignMandatory Text="Faktor Sekarang" />
+                    <MudTextField @bind-Value="_InfoRequest.CurrentFactor" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Disabled />
+                </div>
+
+                <div class="col-lg-4 col-sm-12 mb-3">
+                    <SignMandatory Text="Faktor Sekaligus" />
+                    <MudTextField @bind-Value="_InfoRequest.LumpSumFactor" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Disabled />
+                </div>
+            </div>
+
+
+            @if (_InfoRequest.PaymentMethodType == PaymentMethodType.LumpsumAndPeriodic.ToString())
+            {
+                <div class="row">
+                    <div class="col-md-12">
+                        <MudText><b>Pembayaran Sekaligus</b></MudText>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-2">
+                            <SignMandatory Text="Persentase" />
+                            <MudNumericField @bind-Value="_InfoRequest.LumpSumPercentage" Immediate="true" Variant="Variant.Outlined" Max="100" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="20" MaxLength="20" Adornment="Adornment.End" AdornmentText="%" Clearable OnKeyUp="OnLumpSumPercentChnage" />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-2">
+                            <SignMandatory Text="Nilai Proyeksi" />
+                            <MudNumericField @bind-Value="_InfoRequest.LumpSumAmount" Format="N2" Culture="@_Culture_id" Immediate="true" HelperText="@(_InfoRequest.LumpSumAmount.ToCurrencyFormat() ?? string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="20" MaxLength="20" Adornment="Adornment.Start" AdornmentText="Rp" Disabled />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-2">
+                            <SignMandatory Text="Potongan Manfaat Sekaligus" />
+                            <MudNumericField @bind-Value="_InfoRequest.LumpSumPensionDeduction" Max="100" OnKeyUp="OnLumpSumPotonganManfaatChange" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="20" MaxLength="20" Adornment="Adornment.End" AdornmentText="%" Clearable />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-2">
+                            <SignMandatory Text="Total Manfaat Sekaligus" />
+                            <MudNumericField @bind-Value="_InfoRequest.TotalLumpSumPensionBenefit" Format="N2" Culture="@_Culture_id" Immediate="true" HelperText="@(_InfoRequest.TotalLumpSumPensionBenefit.ToCurrencyFormat() ?? string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="20" MaxLength="20" Adornment="Adornment.Start" AdornmentText="Rp" Disabled />
+                        </div>
+                    </div>
+                </div>
+
+            }
+
+            @if (_InfoRequest.PaymentMethodType == PaymentMethodType.LumpsumAndPeriodic.ToString() || _InfoRequest.PaymentMethodType == PaymentMethodType.Periodic.ToString())
+            {
+                <div class="row">
+                    <div class="col-md-12">
+                        <MudText><b>Pembayaran Berkala</b></MudText>
+                    </div>
+                </div>
+                <div class="row">
+                    @if (_InfoRequest.PaymentMethodType == PaymentMethodType.LumpsumAndPeriodic.ToString())
+                    {
+                        <div class="col-md-6">
+                            <div class="mb-2">
+                                <SignMandatory Text="Persentase" />
+                                <MudNumericField @bind-Value="_InfoRequest.PeriodicPercentage" Max="100" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="20" MaxLength="20" Adornment="Adornment.End" AdornmentText="%" Clearable OnKeyUp="OnPeriodicPercentChange" />
+                            </div>
+                        </div>
+                    }
+                    <div class="col-md-6">
+                        <div class="mb-2">
+                            <SignMandatory Text="Nilai Proyeksi" />
+                            <MudNumericField @bind-Value="_InfoRequest.PeriodicAmountPerMonth" Format="N2" Culture="@_Culture_id" Immediate="true" Variant="Variant.Outlined" HelperText="@(_InfoRequest.PeriodicAmountPerMonth.ToCurrencyFormat() ?? string.Empty)" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="20" MaxLength="20" Adornment="Adornment.Start" AdornmentText="Rp" Disabled />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-2">
+                            <SignMandatory Text="Potongan Manfaat Sekaligus " />
+                            <MudNumericField @bind-Value="_InfoRequest.PeriodicPensionDeduction" Max="100" OnKeyUp="OnPeriodicPotonganManfaatChange" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="20" MaxLength="20" Adornment="Adornment.End" AdornmentText="%" Clearable />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-2">
+                            <SignMandatory Text="Total Manfaat Sekaligus / Bulan" />
+                            <MudNumericField @bind-Value="_InfoRequest.TotalPeriodicPensionBenefit" Format="N2" Culture="@_Culture_id" Immediate="true" Variant="Variant.Outlined" HelperText="@(_InfoRequest.TotalPeriodicPensionBenefit.ToCurrencyFormat() ?? string.Empty)" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="20" MaxLength="20" Adornment="Adornment.Start" AdornmentText="Rp" Disabled />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-6 col-sm-12 mb-3">
+                        <SignMandatory Text="Tipe Pembayaran Berkala" />
+                        <MudSelect T="string"
+                                   Value="_InfoRequest.PeriodicPaymentType"
+                                   Variant="Variant.Outlined"
+                                   Required="true" RequiredError="This is required!"
+                                   Margin="Margin.Dense"
+                                   Dense="true"
+                                   ValueChanged="OnPembayaranBerkalaChange">
+                            @foreach (var item in PeriodictPaymentTypeItemList)
+                            {
+                                <MudSelectItem Value="@item.Key">@item.Value</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </div>
+                </div>
+
+                @if (_InfoRequest.PeriodicPaymentType == PeriodicPaymentType.Anuitas.ToString())
+                {
+                    <div class="row">
+                        <div class="col-lg-6 col-sm-12 mb-3">
+                            <SignMandatory Text="Perusahaan Anuitas" />
+                            <MudTextField Value="_ReferenceInsuranceCompanyText" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="true" Class="cursor-pointer"
+                                          Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Filled.Search" OnAdornmentClick="ShowDialogInsuranceCompanyReference" @onclick="ShowDialogInsuranceCompanyReference"
+                                          Required="true" RequiredError="Reference is required!" OnlyValidateIfDirty="true" Clearable OnClearButtonClick="OnClearAnnuitasCompany" />
+                        </div>
+
+                        <div class="col-lg-6 col-sm-12 mb-3">
+                            <SignMandatory Text="Rekening Anuitas" />
+                            <MudTextField @bind-Value="AnnuityAccountNumber" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Disabled />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-6 col-sm-12 mb-3">
+                            <SignMandatory Text="Bank Anuitas" />
+                            <MudTextField @bind-Value="AnnuityBankName" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Disabled />
+                        </div>
+
+                        <div class="col-lg-6 col-sm-12 mb-3">
+                            <SignMandatory Text="Cabang Anuitas" />
+                            <MudTextField @bind-Value="AnnuityBankBranch" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Disabled />
+                        </div>
+                    </div>
+                }
+            }
+        
+            @if (_InfoRequest.PaymentMethodType == PaymentMethodType.LumpSum.ToString())
+            {
+                <div class="row">
+                    <div class="col-md-12">
+                        <MudText><b>Tunai</b></MudText>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-2">
+                            <SignMandatory Text="Nilai Proyeksi" />
+                            <MudNumericField @bind-Value="_InfoRequest.LumpSumAmount" Immediate="true" HelperText="@(_InfoRequest.LumpSumAmount.ToCurrencyFormat() ?? string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="20" MaxLength="20" Adornment="Adornment.Start" AdornmentText="Rp" Disabled />
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+
+        @if (_LoggedUser.CoreProductId == 2)
+        {
+            @if (_InfoRequest.PaymentMethodType == PaymentMethodType.LumpsumAndPeriodic.ToString())
+            {
+                <div class="row">
+                    <div class="col-md-12">
+                        <MudText><b>Pembayaran Sekaligus</b></MudText>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-2">
+                            <SignMandatory Text="Persentase" />
+                            <MudNumericField @bind-Value="_InfoRequest.LumpSumPercentage" Immediate="true" Variant="Variant.Outlined" Max="100" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="20" MaxLength="20" Adornment="Adornment.End" AdornmentText="%" Clearable OnKeyUp="OnLumpSumPercentChnage" />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-2">
+                            <SignMandatory Text="Nilai Proyeksi" />
+                            <MudNumericField @bind-Value="_InfoRequest.LumpSumAmount" Format="N2" Culture="@_Culture_id" Immediate="true" HelperText="@(_InfoRequest.LumpSumAmount.ToCurrencyFormat() ?? string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="20" MaxLength="20" Adornment="Adornment.Start" AdornmentText="Rp" Disabled />
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (_InfoRequest.PaymentMethodType == PaymentMethodType.LumpsumAndPeriodic.ToString() || _InfoRequest.PaymentMethodType == PaymentMethodType.Periodic.ToString())
+            {
+                <div class="row">
+                    <div class="col-md-12">
+                        <MudText><b>Pembayaran Berkala</b></MudText>
+                    </div>
+                </div>
+                <div class="row">
+                    @if (_InfoRequest.PaymentMethodType == PaymentMethodType.LumpsumAndPeriodic.ToString())
+                    {
+                        <div class="col-md-6">
+                            <div class="mb-2">
+                                <SignMandatory Text="Persentase" />
+                                <MudNumericField @bind-Value="_InfoRequest.PeriodicPercentage" Max="100" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="20" MaxLength="20" Adornment="Adornment.End" AdornmentText="%" Clearable OnKeyUp="OnPeriodicPercentChange" />
+                            </div>
+                        </div>
+                    }
+                    <div class="col-md-6">
+                        <div class="mb-2">
+                            <SignMandatory Text="Nilai Proyeksi" />
+                            <MudNumericField @bind-Value="_InfoRequest.PeriodicAmountPerMonth" Format="N2" Culture="@_Culture_id" Immediate="true" HelperText="@(_InfoRequest.PeriodicAmountPerMonth.ToCurrencyFormat() ?? string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="20" MaxLength="20" Adornment="Adornment.Start" AdornmentText="Rp" Disabled />
+                        </div>
+                    </div>
+                </div>
+
+               @*  <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-2">
+                            <SignMandatory Text="Potongan Manfaat Sekaligus " />
+                            <MudNumericField @bind-Value="_InfoRequest.PeriodicPensionDeduction" Immediate="true" HelperText="@(_InfoRequest.PeriodicPensionDeduction.ToCurrencyFormat() ?? string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="20" MaxLength="20" Adornment="Adornment.Start" AdornmentText="Rp" Clearable />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-2">
+                            <SignMandatory Text="Total Manfaat Sekaligus / Bulan" />
+                            <MudNumericField @bind-Value="_InfoRequest.TotalPeriodicPensionBenefit" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="20" MaxLength="20" Adornment="Adornment.Start" AdornmentText="Rp" Disabled />
+                        </div>
+                    </div>
+                </div> *@
+
+                <div class="row">
+                    <div class="col-lg-6 col-sm-12 mb-3">
+                        <SignMandatory Text="Masa Pembayaran" />
+                        <MudTextField @bind-Value="_InfoRequest.PaymentPeriodMonths" OnKeyUp="OnChangeMonth" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Clearable Adornment="Adornment.End" AdornmentText="Bulan" />
+                    </div>
+
+                    <div class="col-lg-6 col-sm-12 mb-3">
+                        <SignMandatory Text="Manfaat Pensiun Bulanan" />
+                        <MudTextField @bind-Value="_InfoRequest.MonthlyPensionBenefit" Format="N2" Culture="@_Culture_id" Disabled Immediate="true" HelperText="@(_InfoRequest.MonthlyPensionBenefit.ToCurrencyFormat() ?? string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Counter="200" MaxLength="200" Clearable />
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-6 col-sm-12 mb-3">
+                        <SignMandatory Text="Tipe Pembayaran Berkala" />
+                        <MudSelect T="string"
+                                   Value="_InfoRequest.PeriodicPaymentType"
+                                   Variant="Variant.Outlined"
+                                   Required="true" RequiredError="This is required!"
+                                   Margin="Margin.Dense"
+                                   Dense="true"
+                                   ValueChanged="OnPembayaranBerkalaChange">
+                            @foreach (var item in PeriodictPaymentTypeItemList)
+                            {
+                                <MudSelectItem Value="@item.Key">@item.Value</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </div>
+                </div>
+
+                @if (_InfoRequest.PeriodicPaymentType == PeriodicPaymentType.Anuitas.ToString())
+                {
+                    <div class="row">
+                        <div class="col-lg-6 col-sm-12 mb-3">
+                            <SignMandatory Text="Perusahaan Anuitas" />
+                            <MudTextField Value="_ReferenceInsuranceCompanyText" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="true" Class="cursor-pointer"
+                                          Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Filled.Search" OnAdornmentClick="ShowDialogInsuranceCompanyReference" @onclick="ShowDialogInsuranceCompanyReference"
+                                          Required="true" RequiredError="Reference is required!" OnlyValidateIfDirty="true" Clearable OnClearButtonClick="OnClearAnnuitasCompany" />
+                        </div>
+
+                        <div class="col-lg-6 col-sm-12 mb-3">
+                            <SignMandatory Text="Rekening Anuitas" />
+                            <MudTextField @bind-Value="AnnuityAccountNumber" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Disabled />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-6 col-sm-12 mb-3">
+                            <SignMandatory Text="Bank Anuitas" />
+                            <MudTextField @bind-Value="AnnuityBankName" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Disabled />
+                        </div>
+
+                        <div class="col-lg-6 col-sm-12 mb-3">
+                            <SignMandatory Text="Cabang Anuitas" />
+                            <MudTextField @bind-Value="AnnuityBankBranch" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Disabled />
+                        </div>
+                    </div>
+                }
+                
+            }
+
+            @if (_InfoRequest.PaymentMethodType == PaymentMethodType.LumpSum.ToString())
+            {
+                <div class="row">
+                    <div class="col-md-12">
+                        <MudText><b>Tunai</b></MudText>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-2">
+                            <SignMandatory Text="Nilai Proyeksi" />
+                            <MudNumericField @bind-Value="_InfoRequest.LumpSumAmount" Format="N2" Culture="@_Culture_id" Immediate="true" HelperText="@(_InfoRequest.LumpSumAmount.ToCurrencyFormat() ?? string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="20" MaxLength="20" Adornment="Adornment.Start" AdornmentText="Rp" Disabled />
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </MudPaper>
+    <MudPaper Elevation="0" Class="p-7_5 border-custom mb-5 rounded-1">
+        <div class="d-flex align-center gap-2">
+            <MudIcon Icon="@IconsExtension.CoinLine" Color="Color.Dark" Size="Size.Small" />
+            <MudText Class="fw-semibold" Inline="true">Informasi Rekening</MudText>
+        </div>
+
+        <MudDivider Class="my-3 opacity-50" />
+        @if (_LoggedUser.ParticipantType == ParticipantType.Individu)
+        {
+            <div class="row">
+                <div class="col-lg-6 col-sm-12 mb-3">
+                    <SignMandatory Text="Nama Akun" />
+                    <MudTextField @bind-Value="@_ReferenceAkunBankText" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="true" @onclick="ShowDialogReference"
+                                  Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Filled.Search" OnAdornmentClick="ShowDialogReference" Clearable />
+                </div>
+            </div>
+        }
+        <div class="row">
+            <div class="col-lg-6 col-sm-12 mb-3">
+                <SignMandatory Text="Nama Pemilik Rekening" />
+                <MudTextField @bind-Value="_InfoRequest.BankAccountName" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Counter="200" MaxLength="200" Clearable/>
+            </div>
+            <div class="col-lg-6 col-sm-12 mb-3">
+                <SignMandatory Text="No Rekening" />
+                <MudTextField @bind-Value="_InfoRequest.BankAccountNumber" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Counter="200" MaxLength="200" />
+            </div>
+        </div>
+        <div class="row">
+             <div class="col-lg-6 col-sm-12 mb-3">
+                <SignMandatory Text="Bank" />
+                <MudTextField @bind-Value="_InfoRequest.BankName" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Counter="200" MaxLength="200" Clearable />
+            </div>
+
+            <div class="col-lg-6 col-sm-12 mb-3">
+                <SignMandatory Text="Cabang" />
+                <MudTextField @bind-Value="_InfoRequest.BankBranchName" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Counter="200" MaxLength="200" Clearable />
+            </div>
+        </div>
+    </MudPaper>
+</MudForm>

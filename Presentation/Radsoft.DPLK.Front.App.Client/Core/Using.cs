@@ -1,0 +1,14 @@
+﻿global using Microsoft.AspNetCore.Components;
+global using Microsoft.AspNetCore.Components.Web;
+global using Microsoft.JSInterop;
+global using System.Text.Json;
+global using AutoMapper;
+global using MudBlazor;
+global using Radsoft.DPLK.Front.App.Client.Layout.Shared.Component;
+global using Radsoft.DPLK.Front.App.Client.Layout.Shared.Dialog;
+global using Radsoft.DPLK.Front.App.Client.Helpers;
+global using Radsoft.DPLK.Front.App.Client.Models;
+global using Radsoft.DPLK.Front.App.Client.Services;
+global using Radsoft.DPLK.Front.App.Client.Layout;
+global using Radsoft.DPLK.Front.Shared;
+global using Radsoft.DPLK.Front.Shared.Model;

@@ -1,0 +1,209 @@
+﻿@page "/Simulation"
+@using ApexCharts
+
+<h3>Simulation Page</h3>
+<MudPaper Elevation="0" Class="px-7_5 py-5 border-custom mb-3">
+    <div>
+        <MudIcon Icon="@Icons.Material.Outlined.Calculate" Color="MudBlazor.Color.Dark" Size="MudBlazor.Size.Small" />
+        <MudText Class="fw-semibold" Inline="true">Simulasi DPLK</MudText>
+    </div>
+
+    <MudDivider Class="my-3 opacity-50" />
+
+    <MudForm @ref="_Form" @bind-IsValid="@_FormIsValid">
+        <div class="row">
+            <div class="col-lg-6 col-sm-12 mb-3">
+                <SignMandatory Text="Usia Sekarang" />
+                <MudNumericField @bind-Value="_SimulationRequest.CurrentAge"
+                                 Immediate="true"
+                                 Variant="Variant.Outlined"
+                                 Margin="Margin.Dense"
+                                 HideSpinButtons="true"
+                                 Required="true"
+                                 RequiredError="This is required!"
+                                 OnlyValidateIfDirty="true"
+                                 MaxLength="2"
+                                 Clearable />
+            </div>
+
+            <div class="col-lg-6 col-sm-12 mb-3">
+                <SignMandatory Text="Usia Pensiun" />
+                <MudNumericField @bind-Value="_SimulationRequest.PensionAge"
+                                 Immediate="true"
+                                 Variant="Variant.Outlined"
+                                 Margin="Margin.Dense"
+                                 HideSpinButtons="true"
+                                 Required="true"
+                                 RequiredError="This is required!"
+                                 OnlyValidateIfDirty="true"
+                                 MaxLength="2"
+                                 Clearable />
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-6 col-sm-12 mb-3">
+                <SignMandatory Text="Nilai Iuran Awal" />
+                <MudNumericField @bind-Value="_SimulationRequest.InitialContribution"
+                                 Immediate="true"
+                                 Variant="Variant.Outlined"
+                                 Margin="Margin.Dense"
+                                 HideSpinButtons="true"
+                                 Required="true"
+                                 RequiredError="This is required!"
+                                 OnlyValidateIfDirty="true"
+                                 Adornment="Adornment.Start"
+                                 AdornmentText="Rp"
+                                 HelperText="@($"Nilai Format : Rp.{_SimulationRequest.InitialContribution?.ToCurrencyFormat(null)}")"
+                                 Clearable />
+            </div>
+
+            <div class="col-lg-6 col-sm-12 mb-3">
+                <SignMandatory Text="Nilai Iuran Reguler" />
+                <MudNumericField @bind-Value="_SimulationRequest.RegularContribution"
+                                 Immediate="true"
+                                 Variant="Variant.Outlined"
+                                 Margin="Margin.Dense"
+                                 HideSpinButtons="true"
+                                 Required="true"
+                                 RequiredError="This is required!"
+                                 OnlyValidateIfDirty="true"
+                                 Adornment="Adornment.Start"
+                                 AdornmentText="Rp"
+                                 HelperText="@($"Nilai Format : Rp.{_SimulationRequest.RegularContribution?.ToCurrencyFormat(null)}")"
+                                 Clearable />
+            </div>
+        </div>
+
+        <div>
+            <SignMandatory Text="Sumber" />
+            <MudRadioGroup T="FrequencyContribution" @bind-Value="_SimulationRequest.FrequencyContribution"
+                           Required="true" RequiredError="This Field is required!"
+                           Error="@(_SimulationRequest.FrequencyContribution == FrequencyContribution.None)" ErrorText="This Field is required!">
+
+                <MudRadio T="FrequencyContribution" Value="FrequencyContribution.Monthly" Color="MudBlazor.Color.Primary" Size="MudBlazor.Size.Medium">
+                    <MudText Class="@(_SimulationRequest.FrequencyContribution == FrequencyContribution.Monthly ? "text-primary" : "")">@FrequencyContribution.Monthly.ToString()</MudText>
+                </MudRadio>
+                <MudRadio T="FrequencyContribution" Value="FrequencyContribution.Annual" Color="MudBlazor.Color.Primary" Size="MudBlazor.Size.Medium">
+                    <MudText Class="@(_SimulationRequest.FrequencyContribution == FrequencyContribution.Annual ? "text-primary" : "")">@FrequencyContribution.Annual.ToString()</MudText>
+                </MudRadio>
+            </MudRadioGroup>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-6 col-sm-12 mb-3">
+                <SignMandatory Text="Nilai Kenaikan Iuran Per Tahun" />
+                <MudNumericField HideSpinButtons="true"
+                                 Adornment="Adornment.End" AdornmentText="%" @bind-Value="_SimulationRequest.AnnualGrowthContributionPercent"
+                                 Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!"
+                                 OnlyValidateIfDirty="true" Format="N0" />
+            </div>
+
+            <div class="col-lg-6 col-sm-12 mb-3">
+                <SignMandatory Text="Nilai Return Yang Diinginkan" />
+                <MudNumericField HideSpinButtons="true"
+                                 Adornment="Adornment.End" AdornmentText="%" @bind-Value="_SimulationRequest.ReturnValueExpectedPercent"
+                                 Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!"
+                                 OnlyValidateIfDirty="true" Format="N0" />
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-6 col-sm-12 mb-3">
+                <SignMandatory Text="Biaya Pengelolaan" />
+                <MudNumericField HideSpinButtons="true"
+                                 Adornment="Adornment.End" AdornmentText="%" @bind-Value="_SimulationRequest.ManagementFeePercent"
+                                 Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!"
+                                 OnlyValidateIfDirty="true" Format="N0" />
+            </div>
+
+            <div class="col-lg-6 col-sm-12 mb-3">
+                <SignMandatory Text="Biaya Admin" />
+                <MudNumericField HideSpinButtons="true"
+                                 Adornment="Adornment.End" AdornmentText="%" @bind-Value="_SimulationRequest.AdminFeePercent"
+                                 Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!"
+                                 OnlyValidateIfDirty="true" Format="N0" />
+            </div>
+        </div>
+
+        <div class="d-flex flex-sm-row flex-column justify-end gap-3">
+            <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Warning" DropShadow="false" OnClick="ResetForm">RESET</MudButton>
+            <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Info" DropShadow="false" OnClick="DoCalculate">HITUNG</MudButton>
+        </div>
+
+    </MudForm>
+
+    <MudDivider Class="my-3 opacity-50" />
+
+    <h6>Hasil Simulasi</h6>
+
+    <div class="row">
+        <div class="col-lg-6 col-sm-12 mb-3">
+            <MudText Class="fw-semibold" Inline="true">Total Iuran</MudText>
+            <MudNumericField @bind-Value="@_SimulationRequest.ContributionTotal" Format="N0" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Adornment="Adornment.Start" AdornmentText="Rp" Disabled Clearable />
+        </div>
+
+        <div class="col-lg-6 col-sm-12 mb-3">
+            <MudText Class="fw-semibold" Inline="true">Total Return</MudText>
+            <MudNumericField @bind-Value="_SimulationRequest.ReturnTotal" Format="N0" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Adornment="Adornment.Start" AdornmentText="Rp" Disabled Clearable />
+        </div>
+    </div>
+
+    <div>
+        <MudText Class="fw-semibold" Inline="true">Total Saldo Akhir</MudText>
+        <MudNumericField @bind-Value="_SimulationRequest.EndingBalanceTotal" Format="N0" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Adornment="Adornment.Start" AdornmentText="Rp" Disabled Clearable />
+    </div>
+     
+
+    @* TODO APEX CHART *@
+    <ApexChart @ref="_Chart" TItem="SimulationItemResponse" Options="@_ChartOptions" Height="@("500px")">
+        <ApexPointTooltip>
+            @(SetTooltipElement(context.DataPoint))
+        </ApexPointTooltip>
+
+        <ChildContent>
+            <ApexPointSeries TItem="SimulationItemResponse"
+                             Items="_Items"
+                             SeriesType="SeriesType.Line"
+                             XValue="e => e.Age"
+                             YValue="e => Math.Truncate(e.EndingBalance.Value)" />
+        </ChildContent>
+    </ApexChart>
+
+    <div>
+        <MudIcon Icon="@Icons.Material.Outlined.Analytics" Color="MudBlazor.Color.Dark" Size="MudBlazor.Size.Small" />
+        <MudText Class="fw-semibold" Inline="true">Hasil Perhitungan Simulasi DPLK</MudText>
+    </div>
+
+    <MudSimpleTable Elevation="0" Striped="true" Hover="true">
+        <thead class="text-muted">
+            <tr>
+                <th>Usia</th>
+                <th>Saldo Awal</th>
+                <th>Iuran 1 Tahun</th>
+                <th>Total</th>
+                <th>Jumlah Return</th>
+                <th>Biaya Pengelolaan</th>
+                <th>Biaya Admin</th>
+                <th>Saldo Akhir</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in _Items)
+            {
+                <tr>
+                    <td>@item.Age</td>
+                    <td>Rp.@item.InitialBalance?.ToCurrencyFormat(0)</td>
+                    <td>Rp.@item.AnnualContribution?.ToCurrencyFormat(0)</td>
+                    <td>Rp.@item.Total?.ToCurrencyFormat(0)</td>
+                    <td>Rp.@item.ReturnValue?.ToCurrencyFormat(0)</td>
+                    <td>Rp.@item.ManagementFee?.ToCurrencyFormat(0)</td>
+                    <td>Rp.@item.AdminFee?.ToCurrencyFormat(0)</td>
+                    <td>Rp.@item.EndingBalance?.ToCurrencyFormat(0)</td>
+                </tr>
+            }
+        </tbody>
+    </MudSimpleTable>
+
+    <MudDivider Class="my-3 opacity-50" />
+</MudPaper>

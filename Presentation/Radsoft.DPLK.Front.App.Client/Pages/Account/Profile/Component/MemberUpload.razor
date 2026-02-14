@@ -1,0 +1,140 @@
+﻿<div class="row mt-5">
+    <div class="col-lg-6 col-sm-12">
+        <MudPaper Elevation="0" Class="border-custom2 p-5 mb-3">
+
+            <MudSimpleTable Elevation="0" Dense="true">
+                <thead class="text-muted">
+                    <tr>
+                        <th style="width: 30%;">KOLOM</th>
+                        <th>SIFAT</th>
+                        <th>DESKRIPSI</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>NIP (A)</td>
+                        <td>Mandatory</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>NAMA PESERTA (B)</td>
+                        <td>Mandatory</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>NOMOR KTP (C)</td>
+                        <td>Mandatory</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>NPWP (D)</td>
+                        <td>Mandatory</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>JENIS KELAMIN (E)</td>
+                        <td>Mandatory</td>
+                        <td>
+                            <div>P = Pria</div>
+                            <div>W = Wanita</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>TEMPAT LAHIR (F)</td>
+                        <td>Mandatory</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>TANGGAL LAHIR (G)</td>
+                        <td>Mandatory</td>
+                        <td>Format harus yyyy-MM-dd sesuai dengan ISO 8601.<br />Contoh: @(DateTime.Now.ToString("yyyy-MM-dd"))</td>
+                    </tr>
+                    <tr>
+                        <td>EMAIL (H)</td>
+                        <td>Mandatory</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>NO. HANDPHONE (I)</td>
+                        <td>Mandatory</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>ALAMAT LENGKAP (J)</td>
+                        <td>Mandatory</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>RT (K)</td>
+                        <td>Mandatory</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>RW (L)</td>
+                        <td>Mandatory</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>KODE POS (M)</td>
+                        <td>Mandatory</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>PROVINSI (N)</td>
+                        <td>Mandatory</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>KOTA/KOTAMADYA (O)</td>
+                        <td>Mandatory</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>KECAMATAN (P)</td>
+                        <td>Mandatory</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>KELURAHAN (Q)</td>
+                        <td>Mandatory</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>NAMA BANK (R)</td>
+                        <td>Mandatory</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>NOMOR REKENING (S)</td>
+                        <td>Mandatory</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>ATAS REKENING (T)</td>
+                        <td>Mandatory</td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </MudSimpleTable>
+        </MudPaper>
+    </div>
+
+    <div class="col-lg-6 col-sm-12">
+        <MudPaper Elevation="0" Class="border-custom2 p-5 mb-3">
+            <MudButton Variant="Variant.Text" Color="Color.Info" StartIcon="@IconsExtension.FileExcelLine" OnClick="DownloadTemplate">Download Template</MudButton>
+
+            <MudFileUpload T="IReadOnlyList<IBrowserFile>" OnFilesChanged="UploadFileChanged" Hidden="false" Accept=".xlsx" InputClass="absolute mud-width-full mud-height-full overflow-hidden z-20" InputStyle="opacity:0"
+                           @ondragenter="SetDragClass" @ondragleave="ClearDragClass" @ondragend="ClearDragClass">
+                <ActivatorContent>
+                    <MudPaper Height="150px" Outlined="true" Class="@_DragClass">
+                        <div class="d-flex justify-center">
+                            <MudIcon Icon="@IconsExtension.Upload2Line" Color="Color.Info" Size="Size.Large" />
+                        </div>
+                        <MudText Class="d-flex justify-center">Click or drag file to this area to upload</MudText>
+                        <MudText Class="d-flex justify-center opacity-75"><small>Support for a single.</small></MudText>
+                    </MudPaper>
+                </ActivatorContent>
+            </MudFileUpload>
+        </MudPaper>
+    </div>
+</div>

@@ -1,0 +1,272 @@
+﻿<HeadContent>
+    <style>
+        .mud-table-empty-row {
+            background-color: #fff9ea !important;
+        }
+    </style>
+</HeadContent>
+
+<MudDialog Class="mud-dialog-custom">
+    <DialogContent>
+        <MudOverlay @bind-Visible="_DialogIsLoading" LightBackground="true">
+            <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+        </MudOverlay>
+
+        <MudForm @ref="_FormHeader" @bind-IsValid="@_FormHeaderIsValid">
+            <MudText Class="fw-semibold fs-4 mb-2">Header</MudText>
+
+            <div class="row">
+                <div class="col-lg-4 col-sm-12 mb-3">
+                    <SignMandatory Text="Tanggal Iuran"/>
+                    <MudDatePicker @bind-Date="_RequestData.ContributionDate" Variant="Variant.Outlined" Margin="Margin.Dense" PickerVariant="PickerVariant.Dialog" DateFormat="yyyy-MM-dd" Placeholder="Select Date" Required="true" RequiredError="This Field is required!" />
+                </div>
+
+                <div class="col-lg-4 col-sm-12 mb-3">
+                    <SignMandatory Text="Tanggal Pembayaran" />
+                    <MudDatePicker @bind-Date="_RequestData.PaymentDate" Variant="Variant.Outlined" Margin="Margin.Dense" PickerVariant="PickerVariant.Dialog" DateFormat="yyyy-MM-dd" Placeholder="Select Date" Required="true" RequiredError="This Field is required!" />
+                </div>
+
+                <div class="col-lg-4 col-sm-12 mb-3">
+                    <SignMandatory Text="Sumber" />
+                    <MasterValue Type="MasterValueType.ContributionType" ElementType="MasterValueElementType.Radio" Value="@_ContributionTypeSelectedItem" ValueChanged="@ContributionTypeChanged" />
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-4 col-sm-12 mb-3 position-relative">
+                    <MudOverlay @bind-Visible="_PaymentCodeIsLoading" LightBackground="true" Absolute="true">
+                        <MudProgressCircular Color="Color.Primary" Size="Size.Small" Indeterminate="true" />
+                    </MudOverlay>
+                    <SignMandatory Text="Kode Pembayaran" />
+                    <MudSelect T="GroupContributionPaymentCodeResponse" @bind-Value="_PaymentCodeSelectedItem" Variant="Variant.Outlined" Margin="Margin.Dense" ToStringFunc="@(_ => _?.PaymentCode)" Placeholder="Please Select Data" PopoverClass="mud-elevation-1" Required="true" RequiredError="This Field is required!" Clearable="true">
+                        @foreach (var item in _PaymentCodeItems)
+                        {
+                            <MudSelectItem Value="@item" />
+                        }
+                    </MudSelect>
+                </div>
+
+                <div class="col-lg-4 col-sm-12 mb-3">
+                    <MudText>Periode Pembayaran</MudText>
+                    <MudTextField T="string" Value="@(_PaymentCodeSelectedItem is not null ? $"{_PaymentCodeSelectedItem.StartDate:yyyy-MM-dd} - {_PaymentCodeSelectedItem.EndDate:yyyy-MM-dd}" : string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="true" />
+                </div>
+
+                <div class="col-lg-4 col-sm-12 mb-3">
+                    <MudText>Total Gross Outstanding</MudText>
+                    <MudTextField T="string" Value="@(_PaymentCodeSelectedItem?.TotalGrossAmount?.ToCurrencyFormat() ?? string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" Adornment="Adornment.Start" AdornmentText="Rp" Disabled="true" />
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-6 col-sm-12 mb-3">
+                    <div class="row">
+                        <div class="col-lg-6 col-md-12 col-sm-12 mb-3">
+                            <SignMandatory Text="Fee Kontribusi" />
+                            <MasterValue Type="MasterValueType.ContributionFeeType" Value="@_ContributionFeeTypeSelectedItem" ValueChanged="@ContributionFeeTypeChanged" />
+                        </div>
+
+                        <div class="col-lg-6 col-md-12 col-sm-12 mb-3">
+                            <SignMandatory Text="-" Class="invisible" />
+                            @if (_ContributionFeeTypeSelectedItem is not null && _ContributionFeeTypeSelectedItem.Code == "1")
+                            {
+                                <MudNumericField @bind-Value="_ContributionFee" Format="N0" Variant="Variant.Outlined" Margin="Margin.Dense" DebounceInterval="200" OnDebounceIntervalElapsed="@(_ => CalculateNetAmount())" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Adornment="Adornment.Start" AdornmentText="Rp" Clearable />
+                            }
+                            else if (_ContributionFeeTypeSelectedItem is not null && _ContributionFeeTypeSelectedItem.Code == "2")
+                            {
+                                <MudNumericField @bind-Value="_ContributionFee" Variant="Variant.Outlined" Margin="Margin.Dense" DebounceInterval="200" OnDebounceIntervalElapsed="@(_ => CalculateNetAmount())" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Max="100" Adornment="Adornment.End" AdornmentText="%" Clearable />
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-12 col-sm-12 mb-3">
+                    @if (_ContributionTypeSelectedItem.Code == "1")
+                    {
+                        <SignMandatory Text="Fee Pendaftaran" />
+                        <MudNumericField @bind-Value="_RegistrationFee" Format="N0" Variant="Variant.Outlined" Margin="Margin.Dense" DebounceInterval="200" OnDebounceIntervalElapsed="@(_ => CalculateNetAmount())" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="20" MaxLength="20" Adornment="Adornment.Start" AdornmentText="Rp" Clearable />
+                    }
+                </div>
+            </div>
+        </MudForm>
+
+        <MudDivider Class="my-3" />
+
+        <MudText Class="fw-semibold fs-4 mb-2">Detail Iuran</MudText>
+
+        <MudForm @ref="_FormMember" @bind-IsValid="@_FormMemberIsValid" Class="position-relative">
+            <MudOverlay @bind-Visible="_FormMemberIsLoading" LightBackground="true" Absolute="true">
+                <MudProgressCircular Color="Color.Primary" Size="Size.Medium" Indeterminate="true" />
+            </MudOverlay>
+
+            <div class="row">
+                <div class="col-lg-4 col-sm-12 mb-3">
+                    <SignMandatory Text="ID Peserta / Nama Member" />
+
+                    @if (_MemberEditMode)
+                    {
+                        <MudTextField T="string" Value="@(_MemberSelectedItem is not null ? $"{_MemberSelectedItem.Nip} - {_MemberSelectedItem.Name}" : string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="true" />
+                    }
+                    else
+                    {
+                        <MudTextField T="string" Value="@(_MemberSelected is not null ? $"{_MemberSelected.Nip} - {_MemberSelected.Name}" : string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="true" Class="cursor-pointer" Placeholder="Pilih Member"
+                                        Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Filled.Search" OnAdornmentClick="ShowDialogReferenceMember" @onclick="ShowDialogReferenceMember"
+                                        Clearable OnClearButtonClick="@(_ => OnClearReferenceMember())" Required="true" RequiredError="This Field is required!" />
+                    }
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-4 col-sm-12 mb-3">
+                    <SignMandatory Text="Total Amount Individu" />
+                    <MudNumericField @bind-Value="_GrossAmount" DebounceInterval="200" OnDebounceIntervalElapsed="@(_ => CalculateNetAmount())" Variant="Variant.Outlined" Margin="Margin.Dense" Format="N0" HideSpinButtons="true" Required="true" RequiredError="This Field is required!" />
+                </div>
+
+                <div class="col-lg-4 col-sm-12 mb-3">
+                    <SignMandatory Text="Total Amount Perusahaan" />
+                    <MudNumericField @bind-Value="_EmployerGrossAmount" DebounceInterval="200" OnDebounceIntervalElapsed="@(_ => CalculateNetAmount())" Variant="Variant.Outlined" Margin="Margin.Dense" Format="N0" HideSpinButtons="true" Required="true" RequiredError="This Field is required!" />
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-4 col-md-12 col-sm-12 mb-3">
+                    <SignMandatory Text="Net Amount Individu" />
+                    <MudNumericField @bind-Value="_NetAmount" Format="N0" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Adornment="Adornment.Start" AdornmentText="Rp" Disabled="true" />
+                </div>
+
+                <div class="col-lg-4 col-md-12 col-sm-12 mb-3">
+                    <SignMandatory Text="Net Amount Perusahaan" />
+                    <MudNumericField @bind-Value="_EmployerNetAmount" Format="N0" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Adornment="Adornment.Start" AdornmentText="Rp" Disabled="true" />
+                </div>
+            </div>
+        </MudForm>
+
+        <div class="d-flex gap-3 mb-3">
+            @if (_MemberSelected is not null)
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Error" Size="Size.Small" DropShadow="false" OnClick="OnClearReferenceMember">Reset</MudButton>
+            }
+
+            @if (_MemberEditMode)
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Error" Size="Size.Small" DropShadow="false" OnClick="CancelEditMember">Batal Ubah Data</MudButton>
+            }
+
+            <MudButton Variant="Variant.Filled" Color="Color.Warning" Size="Size.Small" DropShadow="false" OnClick="AddMember">@(_MemberEditMode ? "Update" : "Tambah") Data</MudButton>
+
+            @if (!_MemberEditMode)
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Warning" Size="Size.Small" DropShadow="false" OnClick="UploadMember">Upload Data</MudButton>
+            }
+        </div>
+
+        <MudPaper Elevation="0" Outlined="true" Class="border-custom px-5 pt-5" Style="background-color: #fff9ea">
+            <div class="d-flex justify-space-between mb-3">
+                <MudText Class="fw-semibold fs-6 mb-2">Member</MudText>
+                <MudButton Variant="Variant.Filled" Color="Color.Error" Size="Size.Small" DropShadow="false" OnClick="DeleteMember" Disabled="@(CheckTableIsNull())">Void Data @(_MemberSelectedItems.Count > 0 ? $"({_MemberSelectedItems.Count})" : string.Empty)</MudButton>
+            </div>
+
+            @if (_MemberSelectedItems.Count > 0)
+            {
+                <MudDivider Class="my-3" />
+
+                <div class="d-flex justify-space-between mb-3">
+                    <div class="d-flex align-center">
+                        <MudText>Data Terpilih : @_MemberSelectedItems.Count</MudText>
+                        <MudTooltip Text="Reset Data Selected">
+                            <MudIconButton Icon="@Icons.Material.Filled.Refresh" Color="Color.Error" Size="Size.Small" OnClick="ResetDataMemberChecked" />
+                        </MudTooltip>
+                    </div>
+                </div>
+            }
+
+            <div class="position-relative">
+                <MudDataGrid @ref="_TableMember" T="TableRowWrapper<MemberContributionItem>" ServerData="GetDataTableMember"
+                    SortMode="SortMode.Single" ColumnResizeMode="ResizeMode.Column"
+                    Striped="true" Hover="true" Dense="true" Elevation="0" HeaderClass="text-muted text-transform-uppercase" Style="background-color: #fff9ea">
+
+                    <Columns>
+                        <TemplateColumn HeaderClass="w-50px text-center" CellClass="text-center" Sortable="false" StickyLeft="true">
+                            <HeaderTemplate>
+                                <MudCheckBox T="bool" Value="@_MemberHeaderChecked" ValueChanged="MemberHeaderCheckedChanged" Dense="true" Size="Size.Small" Color="Color.Primary" UncheckedColor="Color.Default" />
+                            </HeaderTemplate>
+                            <CellTemplate>
+                                <MudCheckBox T="bool" Value="@context.Item.IsChecked" ValueChanged="@(value => MemberItemCheckedChanged(context.Item, value))" Dense="true" Size="Size.Small" Color="Color.Primary" UncheckedColor="Color.Default" />
+                            </CellTemplate>
+                        </TemplateColumn>
+                        <PropertyColumn Property="_ => _.Data.Nip" Title="NIP" Sortable="false" />
+                        <PropertyColumn Property="_ => _.Data.Name" Title="Nama Peserta Member" Sortable="false" />
+                        <PropertyColumn Property="@(_ => _.Data.GrossAmount.ToCurrencyFormat(null, null))" Title="Gross Amount Individu" HeaderClass="text-right" CellClass="text-right" Sortable="false" />
+                        <PropertyColumn Property="@(_ => _.Data.EmployerGrossAmount.ToCurrencyFormat(null, null))" Title="Gross Amount Perusahaan" HeaderClass="text-right" CellClass="text-right" Sortable="false" />
+                        <PropertyColumn Property="@(_ => _.Data.ContributionFeeValue.ToCurrencyFormat(null, null))" Title="Fee Kontribusi" HeaderClass="text-right" CellClass="text-right" Sortable="false" />
+                        <PropertyColumn Property="@(_ => _.Data.RegistrationFee.ToCurrencyFormat(null, null))" Title="Fee Registrasi" HeaderClass="text-right" CellClass="text-right" Sortable="false" />
+                        <PropertyColumn Property="@(_ => _.Data.NetAmount.ToCurrencyFormat(null, null))" Title="Net Amount Individu" HeaderClass="text-right" CellClass="text-right" Sortable="false" />
+                        <PropertyColumn Property="@(_ => _.Data.EmployerNetAmount.ToCurrencyFormat(null, null))" Title="Net Amount Perusahaan" HeaderClass="text-right" CellClass="text-right" Sortable="false" />
+                        <TemplateColumn HeaderClass="text-center" CellClass="text-center" Title="Aksi" Sortable="false">
+                            <CellTemplate>
+                                <MudTooltip Text="Ubah Data">
+                                    <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Info" Size="Size.Small" OnClick="@(_ => EditMember(context.Item.Data))" />
+                                </MudTooltip>
+                            </CellTemplate>
+                        </TemplateColumn>
+                    </Columns>
+
+                    <NoRecordsContent>
+                        <MudText Align="Align.Center" Style="background-color: #fff9ea">Data Tidak Ada!</MudText>
+                    </NoRecordsContent>
+
+                    <PagerContent>
+                        <MudDataGridPager PageSizeOptions="StaticMethod.GetPageSize()" />
+                    </PagerContent>
+                </MudDataGrid>
+
+                <MudOverlay @bind-Visible="_TableMemberIsLoading" LightBackground="true" Absolute="true">
+                    <MudProgressCircular Color="Color.Primary" Size="Size.Medium" Indeterminate="true" />
+                </MudOverlay>
+            </div>
+        </MudPaper>
+
+        <MudDivider Class="my-3" />
+
+        <MudForm @ref="_FormBankRef" @bind-IsValid="@_FormBankRefIsValid">
+            <MudText Class="fw-semibold fs-4 mb-2">Bank Reference</MudText>
+
+            <div class="row">
+                <div class="col-lg-6 col-md-12 col-sm-12 mb-3 position-relative">
+                    <MudOverlay @bind-Visible="_CashRefIsLoading" LightBackground="true" Absolute="true">
+                        <MudProgressCircular Color="Color.Primary" Size="Size.Small" Indeterminate="true" />
+                    </MudOverlay>
+
+                    <SignMandatory Text="Nama Akun" />
+                    <MudTextField Value="@(_CashRefSelectedItem?.BankAccountName)" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="true" Class="cursor-pointer"
+                                    Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Filled.Search" OnAdornmentClick="ShowDialogCashReference" @onclick="ShowDialogCashReference"
+                                    Required="true" RequiredError="Reference is required!" OnlyValidateIfDirty="true" Clearable OnClearButtonClick="OnClearCashReferecen" />
+                </div>
+
+                <div class="col-lg-6 col-md-12 col-sm-12 mb-3">
+                    <SignMandatory Text="No Rekening" />
+                    <MudTextField Value="@(_CashRefSelectedItem?.BankAccountNumber)" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="true" />
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-6 col-md-12 col-sm-12 mb-3">
+                    <SignMandatory Text="Bank" />
+                    <MudTextField Value="@(_CashRefSelectedItem?.BankName)" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="true" />
+                </div>
+
+                <div class="col-lg-6 col-md-12 col-sm-12 mb-3">
+                    <SignMandatory Text="Cabang" />
+                    <MudTextField Value="@(_CashRefSelectedItem?.BankBranchName)" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="true" />
+                </div>
+            </div>
+        </MudForm>
+    </DialogContent>
+
+    <DialogActions>
+        @if (!_DialogIsLoading)
+        {
+            <MudButton StartIcon="@Icons.Material.Filled.Save" Variant="Variant.Filled" Color="Color.Warning" Size="Size.Small" OnClick="@(_ => Save(true))" DropShadow="false">Simpan Sebagai Draft</MudButton>
+            <MudButton StartIcon="@Icons.Material.Filled.Save" Variant="Variant.Filled" Color="Color.Warning" Size="Size.Small" OnClick="@(_ => Save(false))" DropShadow="false">Submit</MudButton>
+        }
+    </DialogActions>
+</MudDialog>

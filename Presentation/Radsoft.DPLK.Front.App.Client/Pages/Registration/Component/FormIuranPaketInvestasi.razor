@@ -1,0 +1,94 @@
+﻿<MudForm @ref="_Form" @bind-IsValid="@_FormIsValid">
+    <div class="row">
+        <div class="col-lg-4 col-sm-12 mb-3">
+            <SignMandatory Text="Sumber Dana" />
+            <MasterValue @ref="_SourceOfFundElement" Type="MasterValueType.SourceOfFund" ElementType="MasterValueElementType.Radio" @bind-Value="_SourceOfFundSelectedItem" LoadDataAfterRender="@(_Parent.ParticipantInvestmentId == Guid.Empty)"/>
+        </div>
+
+        @if (_SourceOfFundSelectedItem != null && _SourceOfFundSelectedItem.Code == "999")
+        {
+            <div class="col-lg-4 col-sm-12 mb-3">
+                <MudTextField @bind-Value="_InvestmentRequest.SourceOfFundOther" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Counter="100" MaxLength="100" Clearable />
+            </div>
+        }
+    </div>
+
+    <div class="mb-3">
+        <SignMandatory Text="Rata-rata Penghasilan Kotor per Tahun" />
+        <MasterValue @ref="_GrossIncomeElement" Type="MasterValueType.GrossIncome" ElementType="MasterValueElementType.Radio" @bind-Value="_GrossIncomeSelectedItem" LoadDataAfterRender="@(_Parent.ParticipantInvestmentId == Guid.Empty)" />
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4 col-sm-12 mb-3">
+            <SignMandatory Text="Tujuan Pembelian Program" />
+            <MasterValue @ref="_InvestmentPurposeElement" Type="MasterValueType.InvestmentPurpose" ElementType="MasterValueElementType.Radio" @bind-Value="_InvestmentPurposeSelectedItem" LoadDataAfterRender="@(_Parent.ParticipantInvestmentId == Guid.Empty)" />
+        </div>
+
+        @if (_InvestmentPurposeSelectedItem != null && _InvestmentPurposeSelectedItem.Code == "999")
+        {
+            <div class="col-lg-6 col-sm-12 mb-3">
+                <MudTextField @bind-Value="_InvestmentRequest.InvestmentPurposeOther" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Counter="100" MaxLength="100" Clearable />
+            </div>
+        }
+    </div>
+
+    <MudDivider Class="my-5 opacity-50" />
+
+    <section class="position-relative">
+        <div class="d-flex flex-row justify-space-between align-center mb-5">
+            <SignMandatory Text="Informasi Rekening Bank" Class="fw-semibold" />
+            <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Outlined.AddBox" Color="Color.Info" DropShadow="false" OnClick="AddDataBank">Tambah</MudButton>
+        </div>
+
+        <MudDataGrid @ref="_TableBank" T="TableRowWrapper<ParticipantBankAccountResponse>" ServerData="GetDataTableBank"
+                     SortMode="SortMode.Single" ColumnResizeMode="ResizeMode.Column"
+                     Striped="true" Hover="true" Dense="true" Elevation="0" HeaderClass="text-muted text-transform-uppercase">
+            <Columns>
+                <PropertyColumn Property="_ => _.No" Title="No" Sortable="false" />
+                <PropertyColumn Property="_ => _.Data.AccountNumber" Title="Nomor Rekening Bank" />
+                <PropertyColumn Property="_ => _.Data.AccountName" Title="Nama Pemilik Bank" />
+                <PropertyColumn Property="_ => _.Data.BankName" Title="Nama Bank" />
+                <PropertyColumn Property="_ => _.Data.BankBranchName" Title="Cabang Bank" />
+                <TemplateColumn HeaderClass="text-center" CellClass="text-center" Title="Aksi" Sortable="false">
+                    <CellTemplate>
+                        <MudMenu Dense="true" Size="Size.Small" Variant="Variant.Filled" Icon="@Icons.Material.Filled.MoreHoriz" Color="Color.Surface" DropShadow="false" PopoverClass="mud-elevation-1">
+                            <MudMenuItem Icon="@Icons.Material.Filled.Edit" IconColor="Color.Info" OnClick="@(_ => EditDataBank(context.Item.Data))">Ubah</MudMenuItem>
+                            <MudMenuItem Icon="@Icons.Material.Filled.DeleteForever" IconColor="Color.Error" OnClick="@(_ => DeleteDataBank(context.Item.Data))">Hapus</MudMenuItem>
+                        </MudMenu>
+                    </CellTemplate>
+                </TemplateColumn>
+            </Columns>
+
+            <NoRecordsContent>
+                <MudText Align="Align.Center">Data Tidak Ada!</MudText>
+            </NoRecordsContent>
+
+            <PagerContent>
+                <MudDataGridPager PageSizeOptions="StaticMethod.GetPageSize()" />
+            </PagerContent>
+        </MudDataGrid>
+
+        <MudOverlay @bind-Visible="_TableBankIsLoading" LightBackground="true" Absolute="true">
+            <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+        </MudOverlay>
+    </section>
+
+    <MudDivider Class="my-5 opacity-50" />
+
+    <div class="row">
+        <div class="col-lg-4 col-sm-12 mb-3">
+            <SignMandatory Text="Iuran Peserta" />
+            <MudNumericField @bind-Value="_InvestmentRequest.Premium" Format="N0" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="20" MaxLength="20" Adornment="Adornment.Start" AdornmentText="Rp" HelperText="Minimal Rp.100.000,- (Seratus Ribu Rupiah)" Clearable />
+        </div>
+
+        <div class="col-lg-4 col-sm-12 mb-3">
+            <SignMandatory Text="Cara Pembayaran Iuran" />
+            <MasterValue @ref="_PremiumPaymentFreqElement" Type="MasterValueType.PremiumPaymentFreq" ElementType="MasterValueElementType.Radio" @bind-Value="_PremiumPaymentFreqSelectedItem" LoadDataAfterRender="@(_Parent.ParticipantInvestmentId == Guid.Empty)" />
+        </div>
+
+        <div class="col-lg-2 col-sm-12 mb-3">
+            <SignMandatory Text="Usia Pensiun" />
+            <MudNumericField @bind-Value="_InvestmentRequest.PensionAge" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Counter="2" MaxLength="2" Clearable />
+        </div>
+    </div>
+</MudForm>

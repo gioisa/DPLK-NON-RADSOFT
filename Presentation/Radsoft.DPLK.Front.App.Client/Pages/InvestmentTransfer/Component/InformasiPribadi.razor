@@ -1,0 +1,330 @@
+@using System.ComponentModel.DataAnnotations
+<div class="position-relative">
+    <MudOverlay @bind-Visible="_IsLoading" LightBackground="true" Absolute="true">
+        <MudProgressCircular Color="Color.Primary" Size="Size.Medium" Indeterminate="true" />
+    </MudOverlay>
+
+<MudPaper Elevation="0" Width="100%" Class="p-5 border-custom2 mb-5">
+    <div class="row">
+        <div class="col-lg-4 col-sm-12 mb-3">
+            <SignMandatory Text="Produk" />
+            <MudAutocomplete T="ProductResponse" Variant="Variant.Outlined" Dense="true" Margin="Margin.Dense" Placeholder="Pilih atau Cari Data"
+                             @bind-Value="_SelectedProduct" SearchFunc="SearchProduct" ToStringFunc="@(_ => _ == null ? null : $"{_.Code} - {_.Name}")"
+                             MaxItems="10" ShowProgressIndicator="true" ResetValueOnEmptyText="true"
+                             Required="true" RequiredError="Product is required!" OnlyValidateIfDirty="true" Clearable>
+            </MudAutocomplete>
+        </div>
+
+        <div class="col-lg-4 col-sm-12 mb-3">
+            <SignMandatory Text="Tanggal Formulir" />
+            <MudDatePicker @bind-Date="_FormDate"
+                           Variant="Variant.Outlined"
+                           PickerVariant="PickerVariant.Dialog"
+                           Margin="Margin.Dense"
+                           DateFormat="dd MMMM yyyy"
+                           Required="true"
+                           RequiredError="This is required!"
+                           Clearable />
+        </div>
+
+        <div class="col-lg-4 col-sm-12 mb-3">
+            <SignMandatory Text="Tanggal Pembayaran" />
+            <MudDatePicker @bind-Date="_PaymentDate"
+                           Variant="Variant.Outlined"
+                           PickerVariant="PickerVariant.Dialog"
+                           Margin="Margin.Dense"
+                           DateFormat="dd MMMM yyyy"
+                           Required="true"
+                           RequiredError="This is required!"
+                           Clearable />
+        </div>
+    </div>
+</MudPaper>
+
+//TODO: Data Pribadi untuk Perusahaan & Member
+<MudPaper Elevation="0" Width="100%" Class="p-5 border-custom2 mb-5">
+    <div class="d-flex align-center gap-2">
+        <MudIcon Icon="@Icons.Material.Filled.Person" />
+        <MudText Typo="Typo.h6">Data Pribadi</MudText>
+    </div>
+    <MudDivider Class="mt-2 mb-4" />
+    <div class="row">
+        <div class="col-lg-6 col-sm-12">
+            <div class="row">
+                <div class="col-12 mb-3">
+                    <SignMandatory Text="Nama Peserta" />
+                    <MudTextField @bind-Value="_ParticipantData.Name" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Validation="@((string value) => ValidateMaxLength200(value))" Clearable Disabled="@_IsDataLoaded" />
+                </div>
+
+                <div class="col-12 mb-3">
+                    <SignMandatory Text="Tanggal Lahir" />
+                    <MudDatePicker @bind-Date="_ParticipantData.DateOfBirth" Variant="Variant.Outlined" PickerVariant="PickerVariant.Dialog" Margin="Margin.Dense" DateFormat="dd MMMM yyyy" Placeholder="Select Date" MaxDate="@(DateTime.Now)" Required="true" RequiredError="This Field is required!" Disabled="@_IsDataLoaded" />
+                </div>
+
+                <div class="col-12 mb-3">
+                    <SignMandatory Text="Agama" />
+                    <MasterValue Type="MasterValueType.Religion" ElementType="MasterValueElementType.Select" @bind-Value="_ParticipantData.Religion" Placeholder="Please Select Item" Required="true" Disabled="@_IsDataLoaded" />
+                </div>
+
+                <div class="col-12 mb-3">
+                    <SignMandatory Text="Nama Ibu Kandung" />
+                    <MudTextField @bind-Value="_ParticipantData.MothersMaidenName" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Validation="@((string value) => ValidateMaxLength200(value))" Clearable Disabled="@_IsDataLoaded" />
+                </div>
+
+                <div class="col-12 mb-3">
+                    <SignMandatory Text="Alamat Email" />
+                    <MudTextField @bind-Value="_ParticipantData.Email" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Validation="@((string value) => ValidateEmail(value))" Clearable Disabled="@_IsDataLoaded" />
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 col-sm-12">
+            <div class="row">
+                <div class="col-12 mb-3">
+                    <SignMandatory Text="Nama Alias" />
+                    <MudTextField @bind-Value="_ParticipantData.NameAlias" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Validation="@((string value) => ValidateMaxLength200(value))" Clearable Disabled="@_IsDataLoaded" />
+                </div>
+
+                <div class="col-lg-6 col-sm-12 mb-3">
+                    <SignMandatory Text="Tempat Lahir" />
+                    <MudTextField @bind-Value="_ParticipantData.PlaceOfBirth" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Validation="@((string value) => ValidateMaxLength200(value))" Clearable Disabled="@_IsDataLoaded" />
+                </div>
+
+                <div class="col-lg-6 col-sm-12 mb-3">
+                    <SignMandatory Text="Provinsi Lahir" />
+                    <MasterValue Type="MasterValueType.Province" ElementType="MasterValueElementType.AutoComplete" @bind-Value="_ParticipantData.ProvinceOfBirth" Required="true" Disabled="@_IsDataLoaded" />
+                </div>
+
+                <div class="col-12 mb-3">
+                    <SignMandatory Text="Jenis Kelamin" />
+                    <MasterValue Type="MasterValueType.Gender" ElementType="MasterValueElementType.Radio" @bind-Value="_ParticipantData.Gender" Required="true" Disabled="@_IsDataLoaded" />
+                </div>
+
+                <div class="col-12 mb-3">
+                    <SignMandatory Text="Nomor Tanda Pengenal" />
+                    <MudTextField @bind-Value="_ParticipantData.IdentityNumber" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Validation="@((string value) => ValidateMaxLength50(value))" Clearable Disabled="@_IsDataLoaded" />
+                </div>
+            </div>
+        </div>
+    </div>
+</MudPaper>
+
+<MudPaper Elevation="0" Width="100%" Class="p-5 border-custom2 mb-5">
+    <div class="d-flex align-center gap-2">
+        <MudIcon Icon="@Icons.Material.Filled.Home" />
+        <MudText Typo="Typo.h6">Alamat Lengkap (Sesuai tanda pengenal)</MudText>
+    </div>
+    <MudDivider Class="mt-2 mb-4" />
+
+    <div class="row">
+        <div class="col-lg-6 col-sm-12 mb-3 d-flex flex-column">
+            <SignMandatory Text="Alamat lengkap" />
+            <MudTextField @bind-Value="_AddressData.Address" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Validation="@((string value) => ValidateMaxLength200(value))" Clearable Disabled="@_IsDataLoaded" />
+        </div>
+
+        <div class="col-lg-2 col-sm-12 mb-3 d-flex align-end">
+            <MudTextField @bind-Value="_AddressData.Rt" Placeholder="RT" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Mask="@(new RegexMask(@"^\d{0,3}$"))" MaxLength="3" Clearable Disabled="@_IsDataLoaded" />
+        </div>
+
+        <div class="col-lg-2 col-sm-12 mb-3 d-flex align-end">
+            <MudTextField @bind-Value="_AddressData.Rw" Placeholder="RW" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Mask="@(new RegexMask(@"^\d{0,3}$"))" MaxLength="3" Clearable Disabled="@_IsDataLoaded" />
+        </div>
+
+        <div class="col-lg-2 col-sm-12 mb-3 d-flex align-end">
+            <MudTextField @bind-Value="_AddressData.ZipCode" Placeholder="Kode POS" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Mask="@(new RegexMask(@"^\d{0,5}$"))" MaxLength="5" Clearable Disabled="@_IsDataLoaded" />
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-3 col-sm-12 mb-3">
+            <SignMandatory Text="Provinsi" />
+            <MasterValue Type="MasterValueType.Province" ElementType="MasterValueElementType.AutoComplete" @bind-Value="_AddressData.Province" Required="true" OnClearButtonClick="@(_ => RegionClear(1))" Disabled="@(_IsDataLoaded || _AddressData.Province == null)" />
+        </div>
+
+        <div class="col-lg-3 col-sm-12 mb-3">
+            <SignMandatory Text="Kota Madya" />
+            <MasterValue Type="MasterValueType.Municipal" ElementType="MasterValueElementType.AutoComplete" @bind-Value="_AddressData.City" ParentId="@(_AddressData.Province?.CoreId ?? null)" Disabled="@(_IsDataLoaded || _AddressData.Province == null)" Required="true" OnClearButtonClick="@(_ => RegionClear(2))" />
+        </div>
+
+        <div class="col-lg-3 col-sm-12 mb-3">
+            <SignMandatory Text="Kecamatan" />
+            <MasterValue Type="MasterValueType.District" ElementType="MasterValueElementType.AutoComplete" @bind-Value="_AddressData.District" ParentId="@(_AddressData.City?.CoreId ?? null)" Disabled="@(_IsDataLoaded || _AddressData.City == null)" Required="true" OnClearButtonClick="@(_ => RegionClear(3))" />
+        </div>
+
+        <div class="col-lg-3 col-sm-12 mb-3">
+            <SignMandatory Text="Kelurahan" />
+            <MasterValue Type="MasterValueType.UrbanVillage" ElementType="MasterValueElementType.AutoComplete" @bind-Value="_AddressData.SubDistrict" ParentId="@(_AddressData.District?.CoreId ?? null)" Disabled="@(_IsDataLoaded || _AddressData.District == null)" Required="true" OnClearButtonClick="@(_ => RegionClear(4))" />
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 col-sm-12 mb-3">
+            <SignMandatory Text="No Handphone" />
+            <MudTextField @bind-Value="_AddressData.Handphone" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Validation="@((string value) => ValidateMaxLength20(value))" Clearable Disabled="@_IsDataLoaded" />
+        </div>
+    </div>
+</MudPaper>
+
+<MudPaper Elevation="0" Width="100%" Class="p-5 border-custom2 mb-5">
+    <MudText Typo="Typo.h6">Basis Pengalihan Paket Investasi</MudText>
+    <MudDivider Class="mt-2 mb-4" />
+
+    <div class="row">
+        <div class="col-lg-6 col-sm-12 mb-3">
+            <SignMandatory Text="Biaya Pengalihan" />
+            <MudNumericField @bind-Value="_TransferBasis.TransferFee" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Adornment="Adornment.Start" AdornmentText="Rp" Clearable />
+        </div>
+
+        <div class="col-lg-6 col-sm-12 mb-3">
+            <SignMandatory Text="Basis Nilai Pengalihan" />
+            <MudSelect T="TransferValueBaseType" Variant="Variant.Outlined" Dense="true" Margin="Margin.Dense" Placeholder="Please Select Item" Value="_TransferBasis.TransferBasisSelected" ValueChanged="OnTransferBasisChanged" Required="true" RequiredError="This is required!" OnlyValidateIfDirty="true" Clearable>
+                <MudSelectItem Value="@TransferValueBaseType.Unit">Unit</MudSelectItem>
+                <MudSelectItem Value="@TransferValueBaseType.Nominal">Nominal</MudSelectItem>
+                <MudSelectItem Value="@TransferValueBaseType.AllUnit">Seluruh Unit</MudSelectItem>
+            </MudSelect>
+        </div>
+    </div>
+</MudPaper>
+
+<MudPaper Elevation="0" Width="100%" Class="p-5 border-custom2 mb-5">
+    <MudText Typo="Typo.h6">Pengalihan Paket Investasi</MudText>
+    <MudDivider Class="mt-2 mb-4" />
+
+    <div class="row">
+        <div class="col-lg-4 col-sm-12 mb-3">
+            <SignMandatory Text="Fund Keluar" />
+            <MudTextField 
+                Value="@(_FundOutReference?.FundName ?? string.Empty)" 
+                Variant="Variant.Outlined" 
+                Margin="Margin.Dense" 
+                ReadOnly="true" 
+                Class="cursor-pointer"
+                Placeholder="Pilih Fund"
+                Adornment="Adornment.End" 
+                AdornmentIcon="@Icons.Material.Filled.Search" 
+                OnAdornmentClick="ShowDialogReferenceFundOut" 
+                @onclick="ShowDialogReferenceFundOut"
+                Required="true" 
+                RequiredError="This Field is required!" 
+                OnlyValidateIfDirty="true" 
+                Disabled="@(_TransferBasis.TransferBasisSelected == TransferValueBaseType.None)"
+                Clearable 
+                OnClearButtonClick="@(_ => OnClearReferenceFundOut())" />
+        </div>
+        <div class="col-lg-4 col-sm-12 mb-3">
+            <SignMandatory Text="@GetBasisFormTitle()" />
+            @if (_TransferBasis.TransferBasisSelected == TransferValueBaseType.Nominal)
+            {
+                <MudNumericField 
+                    @bind-Value="_TransferForm.BasisValue"
+                                 Max="_TransferForm.MaxBasisValue"
+                                 HelperText="@($"Maks: Rp. {_TransferForm.MaxBasisValue?.ToCurrencyFormat(null, null)}")"
+                                 Immediate="true"
+                                 Variant="Variant.Outlined"
+                                 Margin="Margin.Dense"
+                                 HideSpinButtons="true"
+                                 Required="true"
+                                 RequiredError="This is required!"
+                                 OnlyValidateIfDirty="true"
+                                 Adornment="Adornment.Start"
+                                 AdornmentText="Rp"
+                                 Disabled="@(_TransferBasis.TransferBasisSelected == TransferValueBaseType.None || _FundOutReference == null)"
+                                 Clearable />
+            }
+            else
+            {
+                <MudNumericField @bind-Value="_TransferForm.BasisValue"
+                                 Disabled="@(_TransferBasis.TransferBasisSelected == TransferValueBaseType.None || _TransferBasis.TransferBasisSelected == TransferValueBaseType.AllUnit || _FundOutReference == null)"
+                                 Max="_TransferForm.MaxBasisValue"
+                                 HelperText="@($"Maks: {_TransferForm.MaxBasisValue?.ToCurrencyFormat(null, null)}")"
+                                 Immediate="true"
+                                 Variant="Variant.Outlined"
+                                 Margin="Margin.Dense"
+                                 HideSpinButtons="true"
+                                 Required="true"
+                                 RequiredError="This is required!"
+                                 OnlyValidateIfDirty="true"
+                                 Clearable />
+            }
+        </div>
+        <div class="col-lg-4 col-sm-12 mb-3">
+            <SignMandatory Text="Fund Tujuan" />
+            <MudTextField T="string"
+                         Value="@(_FundInReference?.Name ?? string.Empty)"
+                         Variant="Variant.Outlined"
+                         Margin="Margin.Dense"
+                         ReadOnly="true"
+                         Class="cursor-pointer"
+                         Adornment="Adornment.End"
+                         AdornmentIcon="@Icons.Material.Filled.Search"
+                         OnAdornmentClick="ShowDialogReferenceFundIn"
+                         @onclick="ShowDialogReferenceFundIn"
+                         Required="true"
+                         RequiredError="This Field is required!"
+                         OnlyValidateIfDirty="true"
+                         Disabled="@(_TransferBasis.TransferBasisSelected == TransferValueBaseType.None || _FundOutReference == null)"
+                         Clearable
+                         OnClearButtonClick="@(_ => OnClearReferenceFundIn())" />
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-12 d-flex justify-content-end">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="AddTransferData">Tambah Data</MudButton>
+            @InvestmentTransferId
+        </div>
+    </div>
+
+    <MudText Typo="Typo.h6" Class="mb-3">List Pengalihan Paket Investasi</MudText>
+
+    <MudDataGrid Items="@_TransferList" 
+                 Striped="true" 
+                 Hover="true" 
+                 Dense="true" 
+                 Elevation="0" 
+                 HeaderClass="text-muted text-transform-uppercase">
+        <Columns>
+            <PropertyColumn Property="_ => _.No" Title="No" HeaderClass="width-60px" Sortable="false" />
+            <PropertyColumn Property="_ => _.FundOut" Title="Fund Keluar" />
+            <PropertyColumn Property="_ => _.FundIn" Title="Fund Tujuan" />
+            <TemplateColumn Title="Nominal" Sortable="false">
+                <CellTemplate>
+                    <MudText>Rp @context.Item.Nominal.ToString("N2")</MudText>
+                </CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn Property="_ => _.Unit" Title="Unit" />
+            <PropertyColumn Property="_ => _.UnitPerusahaan" Title="Unit Perusahaan" />
+            <TemplateColumn HeaderClass="text-center" CellClass="text-center" Title="Aksi" Sortable="false">
+                <CellTemplate>
+                    <MudIconButton Icon="@Icons.Material.Filled.Edit" 
+                                   Variant="Variant.Filled" 
+                                   Color="Color.Info" 
+                                   Size="Size.Small"
+                                   OnClick="@(() => EditTransferData(context.Item))" />
+                    <MudIconButton Icon="@Icons.Material.Filled.Delete" 
+                                   Variant="Variant.Filled" 
+                                   Color="Color.Error" 
+                                   Size="Size.Small"
+                                   OnClick="@(() => DeleteTransferData(context.Item))" />
+                </CellTemplate>
+            </TemplateColumn>
+        </Columns>
+
+        <NoRecordsContent>
+            <MudText Align="Align.Center">Data Tidak Ada!</MudText>
+        </NoRecordsContent>
+    </MudDataGrid>
+
+    @if (_TransferList.Count > 0)
+    {
+        <div class="d-flex justify-space-between align-center mt-4">
+            <MudText Typo="Typo.body2" Class="text-muted">
+                Showing @((_CurrentPage - 1) * 10 + 1) - @(Math.Min(_CurrentPage * 10, _TransferList.Count)) of @_TransferList.Count Data
+            </MudText>
+            <MudPagination Count="@((int)Math.Ceiling(_TransferList.Count / 10.0))" 
+                           Selected="@_CurrentPage" 
+                           SelectedChanged="@((int page) => { _CurrentPage = page; StateHasChanged(); })" />
+        </div>
+    }
+</MudPaper>
+</div>

@@ -1,0 +1,62 @@
+﻿@page "/Admin/User/Registration"
+
+@attribute [Authorize(Roles = "Administrator")]
+
+<MudPaper Elevation="0" Class="border-custom pt-5 px-7_5 pb-0">
+    <div class="d-flex flex-md-row flex-column gap-4 mb-5">
+        <div class="d-flex flex-1">
+            <MudTextField @bind-Value="_FilterSearch" Variant="Variant.Outlined" Margin="Margin.Dense" Class="m-0" Placeholder="Email" Immediate="true"
+                          OnKeyUp="FilterSearchKeyPress" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
+                          Clearable OnClearButtonClick="@(_ => _Table.ReloadServerData())" />
+        </div>
+
+        <div class="d-flex flex-0 align-center">
+            <MudIconButton Icon="@Icons.Material.Filled.Refresh" Variant="Variant.Filled" Color="Color.Info" DropShadow="false" OnClick="@(_ => _Table.ReloadServerData())" />
+        </div>
+    </div>
+
+    <div class="position-relative">
+        <MudDataGrid @ref="_Table" T="TableRowWrapper<UserRegistrationResponse>" ServerData="GetDataTable"
+                     SortMode="SortMode.Single" ColumnResizeMode="ResizeMode.Column"
+                     Striped="true" Hover="true" Dense="true" Elevation="0" HeaderClass="text-muted text-transform-uppercase">
+
+            <Columns>
+                <PropertyColumn Property="_ => _.No" Title="No" HeaderClass="width-60px" Sortable="false" StickyLeft="true" />
+                <PropertyColumn Property="_ => _.Data.ParticipantType" Title="Type" />
+                <PropertyColumn Property="_ => _.Data.Email" Title="Email" />
+                <PropertyColumn Property="_ => _.Data.FullName" Title="FullName" />
+                <PropertyColumn Property="_ => _.Data.PhoneNumber" Title="Phone Number" />
+                <PropertyColumn Property="_ => _.Data.CompanyName" Title="Company Name" />
+                <PropertyColumn Property="_ => _.Data.CreatedAt" Title="Date" Format="dd MMMM yyyy HH:mm:ss"/>
+                <TemplateColumn HeaderClass="text-center" CellClass="text-center" Title="Status" Sortable="false">
+                    <CellTemplate>
+                        @(context.Item.Data.Status.ToBadgeFormat())
+                    </CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn HeaderClass="text-center width-60px" CellClass="text-center" Title="Aksi" Sortable="false" StickyRight="true">
+                    <CellTemplate>
+                        @if (context.Item.Data.Status == StatusApproval.Unverificated)
+                        {
+                            <MudMenu Dense="true" Size="Size.Small" Variant="Variant.Filled" Icon="@Icons.Material.Filled.MoreHoriz" Color="Color.Surface" DropShadow="false" PopoverClass="mud-elevation-1">
+                                <MudMenuItem Icon="@IconsExtension.CheckDoubleLine" IconColor="Color.Success" OnClick="@(_ => DoVerificationOrReject(context.Item.Data.Id, true))">Verification</MudMenuItem>
+                                <MudMenuItem Icon="@Icons.Material.Filled.Close" IconColor="Color.Error" OnClick="@(_ => DoVerificationOrReject(context.Item.Data.Id, false))">Reject</MudMenuItem>
+                            </MudMenu>
+                        }
+                    </CellTemplate>
+                </TemplateColumn>
+            </Columns>
+
+            <NoRecordsContent>
+                <MudText Align="Align.Center">Data Tidak Ada!</MudText>
+            </NoRecordsContent>
+
+            <PagerContent>
+                <MudDataGridPager PageSizeOptions="StaticMethod.GetPageSize()" />
+            </PagerContent>
+        </MudDataGrid>
+
+        <MudOverlay @bind-Visible="_TableIsLoading" LightBackground="true" Absolute="true">
+            <MudProgressCircular Color="Color.Primary" Size="Size.Medium" Indeterminate="true" />
+        </MudOverlay>
+    </div>
+</MudPaper>

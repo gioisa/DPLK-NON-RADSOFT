@@ -1,0 +1,18 @@
+﻿section {
+    background-image: url("Images/background-page-notification.png");
+    background-size: 1200px;
+    background-repeat: no-repeat;
+    background-position: right -195px bottom -85px;
+    background-blend-mode: lighten;
+    background-color: rgba(255, 255, 255, 0.7);
+    height: 100dvh;
+}
+
+
+@media(max-width: 1366px) {
+    section {
+        background-size: 1000px;
+        background-repeat: no-repeat;
+        background-position: right -165px bottom -75px;
+    }
+}

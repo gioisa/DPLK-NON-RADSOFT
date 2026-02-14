@@ -1,0 +1,23 @@
+﻿{{> dbimports}}
+
+namespace {{namespace}};
+
+public partial class {{class}} : DbContext
+{
+{{{> dbsets}}}
+
+{{{> dbconstructor}}}
+
+{{#unless suppress-on-configuring}}
+{{{> dbonconfiguring}}}
+
+{{/unless}}
+{{{on-model-creating}}}
+
+    #region ConfigureConventions
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder.Conventions.Add(_ => new BlankTriggerAddingConvention());
+    }
+    #endregion
+}

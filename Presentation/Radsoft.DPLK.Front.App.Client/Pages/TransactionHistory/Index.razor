@@ -1,0 +1,149 @@
+﻿@page "/TransactionHistory"
+
+@attribute [Authorize(Roles = "Participant")]
+
+<HeadContent>
+    <style>
+        #kt_app_toolbar {
+            padding: 0 !important;
+        }
+    </style>
+</HeadContent>
+
+<Microsoft.AspNetCore.Components.Sections.SectionContent SectionName="Toolbar">
+    <MudPaper Elevation="0" Width="100%" Class="p-7_5 border-custom2 border-left-0 border-top-0 border-right-0">
+        <div class="app-container container-xxl d-flex flex-md-row flex-column justify-space-between align-items-center">
+            <div class="d-flex flex-column gap-2">
+                <div>
+                    <ul class="breadcrumb breadcrumb-separator">
+                        <li class="breadcrumb-item text-muted">
+                            <a href="/" class="text-warning">Home</a>
+                        </li>
+                        <li class="breadcrumb-item text-muted">Riwayat Transaksi @SectionTitle()</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <MudText Class="fw-semibold fs-4">Riwayat Transaksi @SectionTitle()</MudText>
+                </div>
+            </div>
+
+            <div class="d-flex flex-md-row flex-column align-items-center gap-3">
+                <MudText class="text-muted">Periode</MudText>
+
+                <MudDateRangePicker DateRange="@_FilterDateRange" DateRangeChanged="@DateRangeChanged" Variant="Variant.Outlined" PickerVariant="PickerVariant.Dialog" Margin="Margin.Dense" Clearable />
+                
+                <MudAutocomplete T="ProductResponse" Variant="Variant.Outlined" Dense="true" Margin="Margin.Dense" Placeholder="Pilih atau Cari Data"
+                                 Value="@_FilterProductSelectedItem" ValueChanged="@ProductChanged" SearchFunc="@((_, __) => SearchProduct(_))" ToStringFunc="@(_ => _ == null ? null : $"{_.Code} - {_.Name}")"
+                                 MaxItems="10" ShowProgressIndicator="true" ResetValueOnEmptyText="true" Clearable>
+                    <MoreItemsTemplate>
+                        <MudText Align="Align.Center" Class="px-4 py-1 font-size-10pt">
+                            Hanya 10 data pertama yang ditampilkan. Harap lakukan pencarian jika data yang diharapkan tidak tampil.
+                        </MudText>
+                    </MoreItemsTemplate>
+                </MudAutocomplete>
+
+                @if (_LoggedUser != null && _LoggedUser.ParticipantType == ParticipantType.Group && _LoggedUser.IsPic)
+                {
+                    <MudTextField T="string" Value="@(_MemberSelected?.Name ?? string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" Class="cursor-pointer" Placeholder="Pilih Member"
+                                  Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Filled.Search" OnAdornmentClick="ShowDialogReferenceMember" @onclick="ShowDialogReferenceMember"
+                                  Clearable="true" OnClearButtonClick="@(_ => OnClearReferenceMember(true))" />
+                }
+            </div>
+        </div>
+
+    </MudPaper>
+</Microsoft.AspNetCore.Components.Sections.SectionContent>
+
+<Microsoft.AspNetCore.Components.Sections.SectionContent SectionName="PageTitle">
+    <div></div>
+</Microsoft.AspNetCore.Components.Sections.SectionContent>
+
+<MudPaper Elevation="0" Width="100%" Class="p-5 border-custom2 my-5">
+    <div class="d-flex justify-space-between align-items-center">
+        <div class="d-flex flex-md-row flex-column gap-10 relative">
+            <MudOverlay @bind-Visible="_HeaderInfoIsLoading" LightBackground="true" Absolute="true">
+                <MudProgressCircular Color="Color.Primary" Size="Size.Small" Indeterminate="true" />
+            </MudOverlay>
+
+            <div>
+                <MudText Class="fw-semibold">@_Name</MudText>
+                <MudText Class="text-muted fw-semibold"><small>Nama Peserta</small></MudText>
+            </div>
+
+            <div>
+                <MudText Class="fw-semibold">@_DateOfBirth</MudText>
+                <MudText Class="text-muted fw-semibold"><small>Tanggal Lahir</small></MudText>
+            </div>
+
+            <div>
+                <MudText Class="fw-semibold">@_Id</MudText>
+                <MudText Class="text-muted fw-semibold"><small>@_IdLabel</small></MudText>
+            </div>
+
+            <div>
+                <MudText Class="fw-semibold">@_DocumenNo</MudText>
+                <MudText Class="text-muted fw-semibold"><small>No Dokumen</small></MudText>
+            </div>
+
+            @if (_LoggedUser != null && _LoggedUser.ParticipantType == ParticipantType.Group)
+            {
+                <div>
+                    <MudText Class="fw-semibold">@_CompanyName</MudText>
+                    <MudText Class="text-muted fw-semibold"><small>Nama Perusahaan</small></MudText>
+                </div>
+
+                <div>
+                    <MudText Class="fw-semibold">@_CompanyAddress</MudText>
+                    <MudText Class="text-muted fw-semibold"><small>Alamat Perusahaan</small></MudText>
+                </div>
+            }
+        </div>
+
+        <div>
+            <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.CloudDownload" OnClick="@Download">Download</MudButton>
+        </div>
+    </div>
+</MudPaper>
+
+
+<div class="relative">
+    <MudDataGrid @ref="_Table" T="TableRowWrapper<ContributionHistoryResponse>" ServerData="GetDataTable"
+        SortMode="SortMode.Single" ColumnResizeMode="ResizeMode.Column"
+        Striped="true" Hover="true" Elevation="0" HeaderClass="text-muted text-transform-uppercase" Class="border-custom2">
+
+        <Columns>
+            <PropertyColumn Property="_ => _.Data.Date" Title="Tanggal" Format="dd MMMM yyyy" />
+            <PropertyColumn Property="_ => _.Data.ContributionType.Value" Title="Tipe Iuran" />
+
+            <TemplateColumn Title="Iuran Peserta" Sortable="false">
+                <CellTemplate>
+                    @($"Rp.{context.Item.Data.NetAmount?.ToCurrencyFormat(null)}")
+                </CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn Title="Iuran Pemberi Kerja" Sortable="false" Hidden="@(_LoggedUser is null || _LoggedUser.ParticipantType == ParticipantType.Individu)">
+                <CellTemplate>
+                    @($"Rp.{context.Item.Data.EmployerNetAmount?.ToCurrencyFormat(null)}")
+                </CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn Title="Jumlah Iuran" Sortable="false">
+                <CellTemplate>
+                    @($"Rp.{((context.Item.Data.NetAmount ?? 0) + (context.Item.Data.EmployerNetAmount ?? 0)).ToCurrencyFormat(null)}")
+                </CellTemplate>
+            </TemplateColumn>
+            
+        </Columns>
+
+        <NoRecordsContent>
+            <MudText Align="Align.Center">Data Tidak Ada!</MudText>
+        </NoRecordsContent>
+
+        <PagerContent>
+            <MudDataGridPager PageSizeOptions="StaticMethod.GetPageSize()" />
+        </PagerContent>
+    </MudDataGrid>
+
+    <MudOverlay @bind-Visible="_TableIsLoading" LightBackground="true" Absolute="true">
+        <MudProgressCircular Color="Color.Primary" Size="Size.Medium" Indeterminate="true" />
+    </MudOverlay>
+</div>

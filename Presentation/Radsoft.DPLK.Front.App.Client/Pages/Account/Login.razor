@@ -1,0 +1,91 @@
+﻿@page "/Account/Login"
+
+@layout Radsoft.DPLK.Front.App.Client.Layout.BlankLayout
+
+<PageTitle>DPLK Front - Login</PageTitle>
+
+@if (!_ShowNotificationPasswordReset)
+{
+    <!--begin::Root-->
+    <div class="d-flex flex-column flex-root" id="kt_app_root">
+        <!--begin::Authentication - Sign-in -->
+        <div class="d-flex flex-column flex-md-row flex-column-fluid">
+            <!--begin::Body-->
+            <div class="d-flex flex-column flex-lg-row-fluid w-lg-50 p-10 order-2 order-md-1">
+                <!--begin::Form-->
+                <div class="d-flex flex-center flex-column flex-lg-row-fluid">
+                    <!--begin::Wrapper-->
+                    <div class="w-lg-450px p-10" style="width: 100%;">
+
+                        <img alt="Logo" src="Images/logo-text.png" class="mb-5" style="width: 225px;" />
+
+                        <h4 class="mb-10" style="font-size: 24px;">Halo! Selamat Datang</h4>
+
+                        <MudForm @ref="_LoginForm" @bind-IsValid="@_LoginFormIsValid" Class="position-relative p-5">
+                            <MudOverlay @bind-Visible="_LoginFormIsLoading" LightBackground="true" Absolute="true">
+                                <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+                            </MudOverlay>
+
+                            <div class="mb-5">
+                                <MudTextField Label="Email Address" @bind-Value="_Username" Immediate="true" OnKeyDown="OnKeyPress" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="Username is required!" OnlyValidateIfDirty="true" Clearable />
+                            </div>
+
+                            <div class="mb-5">
+                                <MudTextField Label="Password" @bind-Value="_Password" Immediate="true" OnKeyDown="OnKeyPress" Variant="Variant.Outlined" Margin="Margin.Dense" InputType="@_PasswordInput" Adornment="Adornment.End" AdornmentIcon="@_PasswordInputIcon" OnAdornmentClick="ShowHidePassword" AdornmentAriaLabel="Show Password" Required="true" RequiredError="Password is required!" OnlyValidateIfDirty="true" Clearable />
+                            </div>
+
+                            <div class="mb-5 text-right">
+                                <MudText Color="Color.Warning" class="cursor-pointer" Inline="true" @onclick="ShowDialogForgotPassword">Forgot Password?</MudText>
+                            </div>
+
+                            <div class="mb-5">
+                                <MudButton Variant="Variant.Filled" FullWidth="true" Size="Size.Medium" Color="Color.Warning" OnClick="DoLogin" DropShadow="false">Login</MudButton>
+                            </div>
+
+                            <div>
+                                <MudText Inline="true">Kamu tidak memiliki akun?</MudText>
+                                <MudText Inline="true" Color="Color.Warning" class="cursor-pointer" @onclick="ShowDialogRegistration">Registrasi akun baru</MudText>
+                            </div>
+                        </MudForm>
+                    </div>
+                    <!--end::Wrapper-->
+                </div>
+                <!--end::Form-->
+            </div>
+            <!--end::Body-->
+            <!--begin::Aside-->
+            <div class="d-flex flex-lg-row-fluid w-lg-50 bgi-size-cover bgi-position-center order-1 order-lg-2" style="background: linear-gradient(225deg, #FFC43F 0%, #FFB100 100%);">
+                <!--begin::Content-->
+                <div class="d-flex flex-column flex-center py-7 py-lg-15 px-5 px-md-15 w-100" style="color: #ffffff !important;">
+                    <!--begin::Logo-->
+                    <img alt="Logo" src="Images/company_icon.png" onerror="this.src='Images/logo1.png';this.onerror='';" class="mb-10" style="width: 340px;" />
+                    <!--end::Logo-->
+                    <!--begin::Title-->
+                    <h1 class="d-none d-lg-block text-white fs-2qx fw-bolder text-center mb-7">DPLK - DANA PENSIUN LEMBAGA KEUANGAN</h1>
+                    <!--end::Title-->
+                    <!--begin::Text-->
+                    <div class="d-none d-md-block text-white fs-base text-center">
+                        Dana Pensiun yang dibentuk oleh Bank atau Perusahaan <br />
+                        Asuransi Jiwa dalam menyelenggarakan Program Pensiun <br />
+                        Iuran Pasti bagi perorangan, baik karyawan maupun <br />
+                        pekerja mandiri
+                    </div>
+                    <!--end::Text-->
+                </div>
+                <!--end::Content-->
+            </div>
+            <!--end::Aside-->
+        </div>
+        <!--end::Authentication - Sign-in-->
+    </div>
+    <!--end::Root-->
+}
+else
+{
+    <NotificationActivity Image="notification-activity-0.svg" ImageWidth="377" ImageHeight="263"
+        Subject="Password telah di reset"
+        Description="@($"Mohon cek email untuk reset password, email di kirim ke alamat<br/>{_EmailForgotPasswordMasked}")">
+        <MudButton Variant="Variant.Filled" Color="Color.Warning" Size="Size.Large" Class="px-20" DropShadow="false" OnClick="@ResendEmail" Disabled="@_LoginFormIsLoading">@(_LoginFormIsLoading ? "Processing..." : "Resend Email")</MudButton>
+    </NotificationActivity>
+}
+

@@ -1,0 +1,91 @@
+﻿@page "/Registration"
+
+@attribute [Authorize(Roles = "Candidate")]
+
+@layout Radsoft.DPLK.Front.App.Client.Layout.BlankLayoutWithAuth
+
+@using Radsoft.DPLK.Front.App.Client.Pages.Registration.Component
+
+<HeadContent>
+    <style>
+        .tab-header-custom .mud-tabs-tabbar-wrapper {
+            gap: .75rem !important;
+        }
+
+        .tab-header-custom .mud-tab {
+            background-color: #F1F1F2 !important;
+            border: 1px solid #F1F1F2 !important;
+            color: #99A1B7 !important;
+            border-radius: 4px !important;
+            font-size: 16px !important;
+            min-width: initial !important;
+        }
+
+        .tab-header-custom .mud-tab.mud-tab-active {
+            background-color: #99A1B7 !important;
+            border: 1px solid #99A1B7 !important;
+            color: #FFFFFF !important;
+        }
+    </style>
+</HeadContent>
+
+<CascadingValue Value="this">
+    <MudOverlay @bind-Visible="_IsLoading" LightBackground="true" Absolute="false" ZIndex="9999">
+        <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+    </MudOverlay>
+
+    @if (!_ShowSubmitSuccess)
+    {
+        <MudPaper Elevation="0" Class="pb-5 pt-7_5 px-7_5 border-custom2 fixed-header">
+            <MudContainer MaxWidth="MaxWidth.Large" Gutters="false">
+                <div class="d-flex flex-md-row flex-column gap-4 justify-space-between">
+                    <div class="d-flex flex-0">
+                        <div>
+                            <MudText Class="fw-semibold text-muted">Dana Pensiun Lembaga Keuangan</MudText>
+                            <MudText Class="fw-bold font-size-24px">Formulir Pendaftaran Peserta</MudText>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-center gap-3">
+                        <MudButton Variant="Variant.Filled" Color="Color.Warning" DropShadow="false" OnClick="@Save" Disabled="_IsLoading">@(_ActiveTabIndex == 3 ? "Selesai & Submit" : "Simpan & Lanjutkan")</MudButton>
+                    </div>
+                </div>
+            </MudContainer>
+        </MudPaper>
+
+        <MudContainer MaxWidth="MaxWidth.Large" Class="margin-top-150px pb-5" Gutters="false">
+            <MudPaper Elevation="0" Class="p-7_5 border-custom2 radius-12px">
+                <div class="mb-5">
+                    <MudText Class="fw-bold">Informasi Data</MudText>
+                    <MudText Class="text-muted">Masukan semua data yang diperlukan</MudText>
+                </div>
+
+                <MudTabs @bind-ActivePanelIndex="_ActiveTabIndex" HideSlider="true" TabHeaderClass="tab-header-custom mb-10" TabPanelClass="text-transform-initital">
+                    <MudTabPanel Text="Data Diri" Disabled="@_IsLoading">
+                        <FormDataDiri @ref="_FormDataDiri" />
+                    </MudTabPanel>
+
+                    <MudTabPanel Text="Risk Profile" Disabled="@(_IsLoading || ParticipantId == Guid.Empty)">
+                        <FormRiskProfile @ref="_FormRiskProfile" />
+                    </MudTabPanel>
+
+                    <MudTabPanel Text="Iuran Peserta dan Paket Investasi" Disabled="@(_IsLoading || ParticipantId == Guid.Empty)">
+                        <FormIuranPaketInvestasi @ref="_FormIuranPaketInvestasi"/>
+                    </MudTabPanel>
+
+                    <MudTabPanel Text="Upload Dokumen" Disabled="@(_IsLoading || ParticipantId == Guid.Empty)">
+                        <FormUploadDokumen @ref="_FormUploadDokumen" />
+                    </MudTabPanel>
+                </MudTabs>
+            </MudPaper>
+        </MudContainer>
+    }
+    else
+    {
+        <NotificationActivity Image="notification-activity-0.svg" ImageWidth="377" ImageHeight="263" Subject="Verifikasi Data" Description="@("Pendaftaran anda sedang diverifikasi, Mohon cek email atau halaman ini secara<br/>berkala untuk melihat status pendaftaran anda, hubungi kami jika ada pertanyaan<br/>lebih lanjut ke  alamat davidm*****@gm***com")">
+            <MudButton Variant="Variant.Filled" Color="Color.Warning" Size="Size.Large" Class="px-20" DropShadow="false">Selesai</MudButton>
+        </NotificationActivity>
+    }
+
+
+</CascadingValue>

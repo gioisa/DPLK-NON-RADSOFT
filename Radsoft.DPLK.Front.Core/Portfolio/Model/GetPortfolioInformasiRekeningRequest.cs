@@ -1,0 +1,10 @@
+﻿namespace Radsoft.DPLK.Front.Core.Model;
+
+public class GetPortfolioInformasiRekeningRequest : IRequest<ListResponse<GetPortfolioInformasiRekeningResponse>>
+{
+    public long Id { get; set; }
+    public ParticipantType ParticipantType { get; set; }
+    public bool IsPic { get; set; }
+    public long? CoreProductId { get; set; }
+    public DateTime Date { get; set; }
+}

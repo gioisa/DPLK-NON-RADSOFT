@@ -1,0 +1,49 @@
+﻿<MudDialog Class="mud-dialog-custom">
+    <DialogContent>
+        <MudOverlay @bind-Visible="_DialogIsLoading" LightBackground="true">
+            <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+        </MudOverlay>
+
+        <section>
+            <MudText Class="mb-5">Mohon Cek Kembali Data Pribadi</MudText>
+
+            <div class="row">
+                <div class="col-lg-12 col-md-12 col-sm-12 mb-3">
+                    <MudText Class="fw-semibold text-muted">Name</MudText>
+                    <MudText Class="fw-semibold">@(_VerificationData != null ? $"{_VerificationData.ParticipantName}" : string.Empty)</MudText>
+                </div>
+
+                <div class="col-lg-12 col-md-12 col-sm-12 mb-3">
+                    <MudText Class="fw-semibold text-muted">No KTP</MudText>
+                    <MudText Class="fw-semibold">@(_VerificationData != null ? $"{_VerificationData.IdCardNumber}" : string.Empty)</MudText>
+                </div>
+
+                <div class="col-lg-12 col-md-12 col-sm-12 mb-3">
+                    <MudText Class="fw-semibold text-muted">Tanggal Lahir</MudText>
+                    <MudText Class="fw-semibold">@(_VerificationData != null ? $"{_VerificationData.PlaceOfBirth} , {_VerificationData.DateOfBirth.ToString("dd MM yyyy")}" : string.Empty)</MudText>
+                </div>
+
+                <div class="col-lg-12 col-md-12 col-sm-12 mb-3">
+                    <MudText Class="fw-semibold text-muted">Agama</MudText>
+                    <MudText Class="fw-semibold">@(_VerificationData != null ? $"{_VerificationData.Religion}" : string.Empty)</MudText>
+                </div>
+
+                <div class="col-lg-12 col-md-12 col-sm-12 mb-3">
+                    <MudText Class="fw-semibold text-muted">Alamat</MudText>
+                    <MudText Class="fw-semibold">@(_VerificationData != null ? $"{_VerificationData.Address}" : string.Empty)</MudText>
+                </div>
+
+                <div class="col-lg-12 col-md-12 col-sm-12 mb-3">
+                    <MudText Class="fw-semibold text-muted">Email</MudText>
+                    <MudText Class="fw-semibold">@(_VerificationData != null ? $"{_VerificationData.Email}" : string.Empty)</MudText>
+                </div>
+            </div>
+        </section>
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" Color="Color.Dark" DropShadow="false" OnClick="Cancel">Cancel</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Warning" OnClick="Submit">Enter</MudButton>
+    </DialogActions>
+</MudDialog>
+
