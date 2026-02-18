@@ -41,7 +41,57 @@
     </div>
 </MudPaper>
 
-//TODO: Data Pribadi untuk Perusahaan & Member
+@if(_IsCompanyMode) 
+{
+    <MudPaper Elevation="0" Width="100%" Class="p-5 border-custom2 mb-5">
+        <div class="d-flex align-center gap-2">
+            <MudIcon Icon="@Icons.Material.Filled.Person" />
+            <MudText Typo="Typo.h6">Pihak Yang Berwenang dalam penentuanarah atau Paket Investasi</MudText>
+        </div>
+        <MudDivider Class="mt-2 mb-4" />
+        <div class="row">
+            <div class="col-lg-6 col-sm-12">
+                <div class="row">
+                    <div class="col-12 mb-3">
+                        <SignMandatory Text="Nama 1" />
+                        <MudTextField @bind-Value="_PihakYangBerwenangData.Name1" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Validation="@((string value) => ValidateMaxLength200(value))" Clearable Disabled="@_IsDataLoaded"></MudTextField>
+                    </div>
+
+                    <div class="col-12 mb-3">
+                        <SignMandatory Text="Nama 2" />
+                        <MudTextField @bind-Value="_PihakYangBerwenangData.Name2" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Validation="@((string value) => ValidateMaxLength200(value))" Clearable Disabled="@_IsDataLoaded"></MudTextField>
+                    </div>
+
+                    <div class="col-12 mb-3">
+                        <SignMandatory Text="Nama 3" />
+                        <MudTextField @bind-Value="_PihakYangBerwenangData.Name3" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Validation="@((string value) => ValidateMaxLength200(value))" Clearable Disabled="@_IsDataLoaded"></MudTextField>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6 col-sm-12">
+                <div class="row">
+                    <div class="col-12 mb-3">
+                        <SignMandatory Text="Jabatan 1" />
+                        <MudTextField @bind-Value="_PihakYangBerwenangData.Jabatan1" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Validation="@((string value) => ValidateMaxLength200(value))" Clearable Disabled="@_IsDataLoaded"></MudTextField>
+                    </div>
+
+                    <div class="col-12 mb-3">
+                        <SignMandatory Text="Jabatan 2" />
+                        <MudTextField @bind-Value="_PihakYangBerwenangData.Jabatan2" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Validation="@((string value) => ValidateMaxLength200(value))" Clearable Disabled="@_IsDataLoaded"></MudTextField>
+                    </div>
+
+                    <div class="col-12 mb-3">
+                        <SignMandatory Text="Jabatan 3" />
+                        <MudTextField @bind-Value="_PihakYangBerwenangData.Jabatan3" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" RequiredError="This Field is required!" OnlyValidateIfDirty="true" Validation="@((string value) => ValidateMaxLength200(value))" Clearable Disabled="@_IsDataLoaded"></MudTextField>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </MudPaper>
+}
+else 
+{
 <MudPaper Elevation="0" Width="100%" Class="p-5 border-custom2 mb-5">
     <div class="d-flex align-center gap-2">
         <MudIcon Icon="@Icons.Material.Filled.Person" />
@@ -164,6 +214,7 @@
         </div>
     </div>
 </MudPaper>
+}
 
 <MudPaper Elevation="0" Width="100%" Class="p-5 border-custom2 mb-5">
     <MudText Typo="Typo.h6">Basis Pengalihan Paket Investasi</MudText>

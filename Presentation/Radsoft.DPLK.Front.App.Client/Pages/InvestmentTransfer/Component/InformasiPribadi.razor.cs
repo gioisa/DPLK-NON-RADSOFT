@@ -83,6 +83,9 @@ public partial class InformasiPribadi : ComponentBase
     private DateTime? _FormDate = DateTime.Today;
     private DateTime? _PaymentDate = DateTime.Today;
 
+    // Pihak Yang Berwenang Atau Paket Investasi
+    private PihakYangBerwenangDataForm _PihakYangBerwenangData = new();
+
     // Data Pribadi
     private ParticipantDataForm _ParticipantData = new();
     private ParticipantMiniInfoResponse _ParticipantInfo = new();
@@ -1006,6 +1009,16 @@ public partial class InformasiPribadi : ComponentBase
     #endregion
 
     #endregion
+}
+
+public class PihakYangBerwenangDataForm
+{
+    public string Name1 { get; set; } = string.Empty;
+    public string Name2 { get; set; } = string.Empty;
+    public string Name3 { get; set; } = string.Empty;
+    public string Jabatan1 { get; set; } = string.Empty;
+    public string Jabatan2 { get; set; } = string.Empty;
+    public string Jabatan3 { get; set; } = string.Empty;
 }
 
 public class ParticipantDataForm

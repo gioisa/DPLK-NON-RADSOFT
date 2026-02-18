@@ -76,16 +76,18 @@ internal class GetBenefitPaymentBeneficiaryByIdHandler : IRequestHandler<GetBene
                 result.Data.BeneficiaryRelation = mvBeneficiaryRelation.ToReference(item.bpb.MvBeneficiaryRelation);
                 //result.Data.ProductId = item.bp.ProductId;
                 //result.Data.ProductName = item.bp.Product.Name;
-                result.Data.InsuranceCompany = new InsuranceCompaniesResponse
-                {
-                    Id = AnnuitasCompany.an.InsuranceCompanyId,
-                    CoreInsuranceCompanyId = AnnuitasCompany.an.CoreInsuranceCompanyId,
-                    CompanyName = AnnuitasCompany?.an.CompanyName ?? string.Empty,
-                    BankName = AnnuitasCompany?.bk.Name ?? string.Empty,
-                    BankBranch = AnnuitasCompany?.an.BankBranch ?? string.Empty,
-                    AccountHolderName = AnnuitasCompany?.an.AccountHolderName ?? string.Empty,
-                    AccountNumber = AnnuitasCompany?.an.AccountNumber ?? string.Empty,
-                };
+                if (AnnuitasCompany != null) {
+                    result.Data.InsuranceCompany = new InsuranceCompaniesResponse
+                    {
+                        Id = AnnuitasCompany.an.InsuranceCompanyId,
+                        CoreInsuranceCompanyId = AnnuitasCompany.an.CoreInsuranceCompanyId,
+                        CompanyName = AnnuitasCompany?.an.CompanyName ?? string.Empty,
+                        BankName = AnnuitasCompany?.bk.Name ?? string.Empty,
+                        BankBranch = AnnuitasCompany?.an.BankBranch ?? string.Empty,
+                        AccountHolderName = AnnuitasCompany?.an.AccountHolderName ?? string.Empty,
+                        AccountNumber = AnnuitasCompany?.an.AccountNumber ?? string.Empty,
+                    };
+                }
 
                 if (item.bpb.ParticipantType == ParticipantType.Individu.ToString())
                 {
